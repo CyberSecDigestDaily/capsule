@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01T12:15:55.247606Z",
+ "generated": "2026-12-01T18:15:56.402061Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -38,25 +38,6 @@
    "score": 56.3,
    "role": "jacket",
    "why": "50% off at Finisterre · L in stock · indigo · jackets & overshirts"
-  },
-  {
-   "key": "uskees.co.uk/3001-drill-overshirt-oatmeal",
-   "first_seen": "2026-11-26",
-   "store": "Uskees",
-   "brand": "Uskees",
-   "name": "3001 Drill overshirt, oatmeal",
-   "image": "https://cdn.shopify.com/s/files/1/0047/6921/8632/files/3001-oatmeal-button-drill-overshirt-front.jpg?v=1787142412",
-   "url": "https://uskees.co.uk/products/3001-drill-overshirt-oatmeal",
-   "category": "Jackets & Overshirts",
-   "price": 66.5,
-   "was": 95.0,
-   "discount_pct": 30,
-   "size": "L",
-   "colour": "oatmeal",
-   "tier": "deal",
-   "score": 42.8,
-   "role": "overshirt",
-   "why": "30% off at Uskees · L in stock · oatmeal · jackets & overshirts"
   }
  ],
  "picks": [
@@ -92,10 +73,10 @@
    "why": "Still no overshirt in the wardrobe, and everyday, date-night and travel looks all want one. This is the watch-list 3001 at its buy price (£59.50, was £85), L in stock: plain organic cotton, clean cut, small woven label. Wear it open over a charcoal tee with the 502s and Sambas, or layered under the waxed jacket.",
    "store": "Uskees",
    "image": "https://cdn.shopify.com/s/files/1/0047/6921/8632/files/3001-army-green-front-flat.jpg?v=1775045996",
-   "price_now": 59.5,
+   "price_now": 85.0,
    "in_stock": true,
-   "discount_pct": 30,
-   "was": 85.0,
+   "discount_pct": 0,
+   "was": null,
    "verified": "2026-12-01",
    "since": "2026-11-30",
    "start_price": 59.5
@@ -112,10 +93,10 @@
    "why": "Knits remain the biggest gap with none bought, and office, date and outdoor outfits all need one. A heavyweight wool-cotton fisherman rib with raglan sleeves, regular hip-length body and no branding, 30% off (£122.50, was £175). Wear it over a tee with the fawn chinos and brown Docs, or under the navy field jacket with the 502s.",
    "store": "Uskees",
    "image": "https://cdn.shopify.com/s/files/1/0047/6921/8632/files/7013-epsom-downs-green-knit-jumper-front-model.jpg?v=1793353317",
-   "price_now": 122.5,
+   "price_now": 175.0,
    "in_stock": true,
-   "discount_pct": 30,
-   "was": 175.0,
+   "discount_pct": 0,
+   "was": null,
    "verified": "2026-12-01",
    "since": "2026-11-30",
    "start_price": 122.5
