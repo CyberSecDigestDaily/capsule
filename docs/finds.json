@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01T06:15:57.394426Z",
+ "generated": "2026-12-01T09:08:53.049804Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -61,24 +61,24 @@
  ],
  "picks": [
   {
-   "date": "2026-11-28",
-   "brand": "Nike SB",
-   "name": "Zoom Janoski OG+ Premium, tan suede",
-   "short": "Tan suede Janoskis",
-   "url": "https://routeone.co.uk/products/nike-sb-zoom-janoski-og-plus-premium-skate-shoes-lt-british-tan-saturn-gold-hemp-black-001184050",
-   "size": "UK 10",
-   "price": 59.95,
-   "category": "Footwear",
-   "why": "Black Friday-list Janoski at a third off (£59.95, was £89.95) with UK 10 in stock: a fourth trainer and the first in a warm suede rather than black or white. Low-profile skate classic in two-tone tan and brown with a small tick; wear it with the 502s, a grey marl sweat and the army green overshirt.",
-   "store": "Route One",
-   "image": "https://cdn.shopify.com/s/files/1/0274/4293/7933/files/001184050.jpg?v=1753802126",
-   "price_now": 59.95,
+   "date": "2026-12-01",
+   "brand": "Albam",
+   "name": "Classic T-Shirt, grey marl",
+   "short": "Grey marl tee",
+   "url": "https://albamclothing.com/products/classic-t-shirt-in-grey-marl",
+   "size": "L",
+   "price": 45.0,
+   "category": "Tees",
+   "why": "No tees bought yet, and everyday, travel and office looks all start with one. Plain grey marl cotton jersey made in Portugal, regular body, no visible branding, at £45 (under the £50 ceiling). Wear it under the army green overshirt with the 502s and Sambas, or under a navy knit for the office.",
+   "store": "Albam",
+   "image": "https://cdn.shopify.com/s/files/1/1429/1636/files/classic-t-shirt-in-grey-marl-alm610066221019_01_1.jpg?v=1778170204",
+   "price_now": 45.0,
    "in_stock": true,
-   "discount_pct": 33,
-   "was": 89.95,
+   "discount_pct": 0,
+   "was": null,
    "verified": "2026-12-01",
-   "since": "2026-11-28",
-   "start_price": 59.95
+   "since": "2026-12-01",
+   "start_price": 45.0
   },
   {
    "date": "2026-11-30",
@@ -121,7 +121,7 @@
    "start_price": 122.5
   }
  ],
- "picks_updated": "2026-11-30",
+ "picks_updated": "2026-12-01",
  "errors": [],
  "candidates": []
 }
