@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T00:02:35.839940Z",
+ "generated": "2026-12-02T06:15:54.496647Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -10,8 +10,8 @@
  },
  "errors": 0,
  "counts": {
-  "SALE": 5,
-  "WATCHING": 15,
+  "SALE": 3,
+  "WATCHING": 17,
   "BOUGHT": 9,
   "SOLD OUT": 5,
   "BUY": 2
@@ -521,9 +521,9 @@
    "checked": "2026-12-02",
    "store": "Jeanstore",
    "image": "https://cdn.shopify.com/s/files/1/2577/9994/files/MB_29507-0280_LSE_CM_D1.jpg?v=1775046075",
-   "price": 76.0,
+   "price": 95.0,
    "was": 100.0,
-   "discount_pct": 24,
+   "discount_pct": 5,
    "in_stock": true,
    "alt_sizes": [
     "W28 L32",
@@ -533,10 +533,10 @@
     "W31 L34",
     "W32 L30"
    ],
-   "signal": "SALE",
+   "signal": "WATCHING",
    "low": 76.0,
    "low_date": "2026-11-20",
-   "change": 0.0
+   "change": 19.0
   },
   {
    "id": 21,
@@ -639,9 +639,9 @@
    "checked": "2026-12-02",
    "store": "Jeanstore",
    "image": "https://cdn.shopify.com/s/files/1/2577/9994/products/levi-s-xx-chino-standard-taper-fit-mens-chinos-bunker-olive-shady-w28-l32-17196-000128r-5400816974192-levi-s-chinos-non-denim-pants-29621611790530.jpg?v=1628471066",
-   "price": 60.0,
+   "price": 75.0,
    "was": 80.0,
-   "discount_pct": 25,
+   "discount_pct": 6,
    "in_stock": false,
    "alt_sizes": [
     "W28 L32",
@@ -654,7 +654,7 @@
    "signal": "SOLD OUT",
    "low": 60.0,
    "low_date": "2026-11-20",
-   "change": 0.0
+   "change": 15.0
   },
   {
    "id": 27,
@@ -675,9 +675,9 @@
    "checked": "2026-12-02",
    "store": "Jeanstore",
    "image": "https://cdn.shopify.com/s/files/1/2577/9994/files/MB_17196-0213_GLO_CM_D1.jpg?v=1788520660",
-   "price": 71.2,
+   "price": 89.0,
    "was": 95.0,
-   "discount_pct": 25,
+   "discount_pct": 6,
    "in_stock": true,
    "alt_sizes": [
     "W28 L32",
@@ -687,10 +687,10 @@
     "W31 L30",
     "W31 L32"
    ],
-   "signal": "SALE",
+   "signal": "WATCHING",
    "low": 37.5,
    "low_date": "2026-09-25",
-   "change": 0.0
+   "change": 17.8
   },
   {
    "id": 28,
