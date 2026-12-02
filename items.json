@@ -356,6 +356,8 @@
    "check": "shopify",
    "size": "W34 L32",
    "target": 60,
+   "restock_watch": true,
+   "note": "Black Friday-list chino. W34 L32 sold out here since 12 Nov and at every other UK stockist checked on 2 Dec (Levi's own site blocks the checker): restock watched rather than swapped, as it is the exact piece on the list.",
    "fit": {
     "verdict": "good",
     "note": "Standard taper: regular seat and thigh, 2% elastane. This colour is cut to sit a little below the waist."
