@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T09:15:22.415806Z",
+ "generated": "2026-12-02T12:15:55.777181Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -104,5 +104,28 @@
  ],
  "picks_updated": "2026-12-02",
  "errors": [],
- "candidates": []
+ "candidates": [
+  {
+   "key": "walklondonshoes.co.uk/lambeth-chelsea-boot-brown-suede",
+   "first_seen": "2026-12-02",
+   "store": "Walk London",
+   "brand": "Walk London",
+   "name": "Lambeth Chelsea Boot",
+   "image": "https://cdn.shopify.com/s/files/1/0252/3276/9072/files/lambeth-chelsea-boot-3402670.jpg?v=1789616306",
+   "url": "https://walklondonshoes.co.uk/products/lambeth-chelsea-boot-brown-suede",
+   "category": "Footwear",
+   "price": 108.0,
+   "was": 180.0,
+   "discount_pct": 40,
+   "size": "UK 10",
+   "colour": "brown",
+   "tier": "deal",
+   "score": 40.3,
+   "role": "boot",
+   "why": "40% off at Walk London · UK 10 in stock · brown · footwear",
+   "fit_words": [],
+   "composition": "100% leather",
+   "desc": "the lambeth is our most premium chelsea boot. made in portugal from brown suede, with a distinctive toe shape that adds just the right amount of personality. it's sharp, modern and effortless all at once.. . . built on a handmade sole, it works with everything from denim to smarter tailoring. a full"
+  }
+ ]
 }
