@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T06:15:54.496647Z",
+ "generated": "2026-12-02T09:08:17.270157Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -11,9 +11,9 @@
  "errors": 0,
  "counts": {
   "SALE": 3,
-  "WATCHING": 17,
+  "WATCHING": 16,
   "BOUGHT": 9,
-  "SOLD OUT": 5,
+  "SOLD OUT": 6,
   "BUY": 2
  },
  "items": [
@@ -418,14 +418,14 @@
    "price": 35.0,
    "was": null,
    "discount_pct": 0,
-   "in_stock": true,
+   "in_stock": false,
    "alt_sizes": [
     "XS",
     "S",
     "M",
     "XL"
    ],
-   "signal": "WATCHING",
+   "signal": "SOLD OUT",
    "low": 35.0,
    "low_date": "2026-07-11",
    "change": 0.0
@@ -632,6 +632,8 @@
    "check": "shopify",
    "size": "W34 L32",
    "target": 60,
+   "restock_watch": true,
+   "note": "Black Friday-list chino. W34 L32 sold out here since 12 Nov and at every other UK stockist checked on 2 Dec (Levi's own site blocks the checker): restock watched rather than swapped, as it is the exact piece on the list.",
    "fit": {
     "verdict": "good",
     "note": "Standard taper: regular seat and thigh, 2% elastane. This colour is cut to sit a little below the waist."
@@ -1604,11 +1606,11 @@
   ]
  },
  "drop": {
-  "date": "2026-11-29",
-  "at": "2026-11-29T09:03:49.343064Z",
-  "subject": "The Drop · Sun 29 Nov: nothing new today",
+  "date": "2026-12-02",
+  "at": "2026-12-02T09:08:17.270157Z",
+  "subject": "The Drop · Wed 2 Dec: Oatmeal nep crew £128 (−20%) + 2 more picks",
   "via": "smtp",
-  "images": 3,
-  "status": "waiting for today's review"
+  "images": 4,
+  "status": "sent"
  }
 }
