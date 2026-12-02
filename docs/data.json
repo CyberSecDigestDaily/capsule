@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T12:15:55.777181Z",
+ "generated": "2026-12-02T18:16:04.620392Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -1013,9 +1013,7 @@
    "was": 280.0,
    "discount_pct": 59,
    "in_stock": false,
-   "alt_sizes": [
-    "UK 9"
-   ],
+   "alt_sizes": [],
    "signal": "SOLD OUT",
    "low": 115.0,
    "low_date": "2026-11-11",
