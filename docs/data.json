@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T09:08:40.392481Z",
+ "generated": "2026-12-03T12:16:00.243482Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -10,10 +10,10 @@
  },
  "errors": 0,
  "counts": {
-  "SALE": 3,
+  "SALE": 4,
   "WATCHING": 16,
   "BOUGHT": 9,
-  "SOLD OUT": 6,
+  "SOLD OUT": 5,
   "BUY": 2
  },
  "items": [
@@ -1009,17 +1009,18 @@
    "checked": "2026-12-03",
    "store": "John White",
    "image": "https://cdn.shopify.com/s/files/1/0820/7597/5993/files/BryneChelsea-dkbrownseude-1.jpg?v=1783181399",
-   "price": 115.0,
+   "price": 135.0,
    "was": 280.0,
-   "discount_pct": 59,
-   "in_stock": false,
+   "discount_pct": 52,
+   "in_stock": true,
    "alt_sizes": [
+    "UK 8",
     "UK 9"
    ],
-   "signal": "SOLD OUT",
+   "signal": "SALE",
    "low": 115.0,
    "low_date": "2026-11-11",
-   "change": 0.0
+   "change": 20.0
   },
   {
    "id": 50,
@@ -1611,6 +1612,6 @@
   "subject": "The Drop · Thu 3 Dec: Brown suede Chelsea £108 (−40%) + 2 more picks",
   "via": "smtp",
   "images": 5,
-  "status": "sent"
+  "status": "already sent today"
  }
 }
