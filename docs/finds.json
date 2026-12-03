@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T06:15:55.611418Z",
+ "generated": "2026-12-03T09:08:40.392481Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -38,6 +38,25 @@
    "score": 56.3,
    "role": "jacket",
    "why": "50% off at Finisterre · L in stock · indigo · jackets & overshirts"
+  },
+  {
+   "key": "walklondonshoes.co.uk/lambeth-chelsea-boot-brown-suede",
+   "first_seen": "2026-12-03",
+   "store": "Walk London",
+   "brand": "Walk London",
+   "name": "Lambeth Chelsea Boot",
+   "image": "https://cdn.shopify.com/s/files/1/0252/3276/9072/files/lambeth-chelsea-boot-3402670.jpg?v=1789616306",
+   "url": "https://walklondonshoes.co.uk/products/lambeth-chelsea-boot-brown-suede",
+   "category": "Footwear",
+   "price": 108.0,
+   "was": 180.0,
+   "discount_pct": 40,
+   "size": "UK 10",
+   "colour": "brown",
+   "tier": "deal",
+   "score": 40.3,
+   "role": "boot",
+   "why": "40% off at Walk London · UK 10 in stock · brown · footwear"
   }
  ],
  "picks": [
@@ -62,24 +81,24 @@
    "start_price": 128.0
   },
   {
-   "date": "2026-12-02",
-   "brand": "Community Clothing",
-   "name": "Harrington Jacket, stone",
-   "short": "Stone Harrington",
-   "url": "https://communityclothing.co.uk/products/mens-harrington-jacket-stone",
-   "size": "L",
-   "price": 65.0,
-   "category": "Jackets & Overshirts",
-   "why": "A third jacket finishes the outerwear count, and the two you own are both heavy; this is the lighter smart-casual layer for office and date nights. Plain stone cotton Harrington made in the UK, regular fit, half price (£65, was £130). Wear it over a navy knit with the fawn chinos and Wallabees or brown Docs.",
-   "store": "Community Clothing",
-   "image": "https://cdn.shopify.com/s/files/1/2530/3930/files/Male_Harrington-Jacket_Stone_Thigh-Up-Front_05169278-f469-447a-ae49-c173903780ef.jpg?v=1706607356",
-   "price_now": 65.0,
+   "date": "2026-12-03",
+   "brand": "Walk London",
+   "name": "Lambeth Chelsea Boot, brown suede",
+   "short": "Brown suede Chelsea",
+   "url": "https://walklondonshoes.co.uk/products/lambeth-chelsea-boot-brown-suede",
+   "size": "UK 10",
+   "price": 108.0,
+   "category": "Footwear",
+   "why": "A third pair of boots finishes the footwear count, and the brushed-brown Chelsea you've been watching is sold out. This is plain brown suede made in Portugal on a sleek black sole, 40% off (£108, was £180), cheaper than your target for the sold-out pair. Wear it with the 502s and the oatmeal knit, or the navy chinos and a grey marl sweat for the office.",
+   "store": "Walk London",
+   "image": "https://cdn.shopify.com/s/files/1/0252/3276/9072/files/lambeth-chelsea-boot-3402670.jpg?v=1789616306",
+   "price_now": 108.0,
    "in_stock": true,
-   "discount_pct": 50,
-   "was": 130.0,
+   "discount_pct": 40,
+   "was": 180.0,
    "verified": "2026-12-03",
-   "since": "2026-12-02",
-   "start_price": 65.0
+   "since": "2026-12-03",
+   "start_price": 108.0
   },
   {
    "date": "2026-12-01",
@@ -102,30 +121,7 @@
    "start_price": 45.0
   }
  ],
- "picks_updated": "2026-12-02",
+ "picks_updated": "2026-12-03",
  "errors": [],
- "candidates": [
-  {
-   "key": "walklondonshoes.co.uk/lambeth-chelsea-boot-brown-suede",
-   "first_seen": "2026-12-02",
-   "store": "Walk London",
-   "brand": "Walk London",
-   "name": "Lambeth Chelsea Boot",
-   "image": "https://cdn.shopify.com/s/files/1/0252/3276/9072/files/lambeth-chelsea-boot-3402670.jpg?v=1789616306",
-   "url": "https://walklondonshoes.co.uk/products/lambeth-chelsea-boot-brown-suede",
-   "category": "Footwear",
-   "price": 108.0,
-   "was": 180.0,
-   "discount_pct": 40,
-   "size": "UK 10",
-   "colour": "brown",
-   "tier": "deal",
-   "score": 40.3,
-   "role": "boot",
-   "why": "40% off at Walk London · UK 10 in stock · brown · footwear",
-   "fit_words": [],
-   "composition": "100% leather",
-   "desc": "the lambeth is our most premium chelsea boot. made in portugal from brown suede, with a distinctive toe shape that adds just the right amount of personality. it's sharp, modern and effortless all at once.. . . built on a handmade sole, it works with everything from denim to smarter tailoring. a full"
-  }
- ]
+ "candidates": []
 }
