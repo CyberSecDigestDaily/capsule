@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T12:16:00.243482Z",
+ "generated": "2026-12-03T18:16:05.487239Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -11,10 +11,10 @@
  "errors": 0,
  "counts": {
   "SALE": 4,
-  "WATCHING": 16,
+  "WATCHING": 17,
   "BOUGHT": 9,
   "SOLD OUT": 5,
-  "BUY": 2
+  "BUY": 1
  },
  "items": [
   {
@@ -942,18 +942,18 @@
    "checked": "2026-12-03",
    "store": "Parasol Store",
    "image": "https://cdn.shopify.com/s/files/1/0581/4439/1351/files/ClarksOriginalsWallabeeShoeMapleSuede_1.jpg?v=1789029568",
-   "price": 79.2,
-   "was": 99.0,
-   "discount_pct": 20,
+   "price": 99.0,
+   "was": null,
+   "discount_pct": 0,
    "in_stock": true,
    "alt_sizes": [
     "8",
     "9"
    ],
-   "signal": "BUY",
+   "signal": "WATCHING",
    "low": 79.2,
    "low_date": "2026-11-19",
-   "change": 0.0
+   "change": 19.8
   },
   {
    "id": 47,
