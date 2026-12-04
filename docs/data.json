@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T06:15:55.574674Z",
+ "generated": "2026-12-04T09:03:22.369077Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -1606,11 +1606,11 @@
   ]
  },
  "drop": {
-  "date": "2026-12-03",
-  "at": "2026-12-03T09:08:40.392481Z",
-  "subject": "The Drop · Thu 3 Dec: Brown suede Chelsea £108 (−40%) + 2 more picks",
+  "date": "2026-12-04",
+  "at": "2026-12-04T09:03:22.369077Z",
+  "subject": "The Drop · Fri 4 Dec: Tan suede Janoski £59.95 (−33%) + 2 more picks",
   "via": "smtp",
   "images": 5,
-  "status": "waiting for today's review"
+  "status": "sent"
  }
 }
