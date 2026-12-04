@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T18:16:05.487239Z",
+ "generated": "2026-12-04T06:10:54.833324Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -76,7 +76,7 @@
    "in_stock": true,
    "discount_pct": 0,
    "was": null,
-   "verified": "2026-12-03",
+   "verified": "2026-12-04",
    "since": "2026-12-02",
    "start_price": 128.0
   },
@@ -96,7 +96,7 @@
    "in_stock": true,
    "discount_pct": 40,
    "was": 180.0,
-   "verified": "2026-12-03",
+   "verified": "2026-12-04",
    "since": "2026-12-03",
    "start_price": 108.0
   },
@@ -116,7 +116,7 @@
    "in_stock": true,
    "discount_pct": 0,
    "was": null,
-   "verified": "2026-12-03",
+   "verified": "2026-12-04",
    "since": "2026-12-01",
    "start_price": 45.0
   }
