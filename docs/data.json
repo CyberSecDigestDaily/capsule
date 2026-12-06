@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T06:15:55.696614Z",
+ "generated": "2026-12-06T09:05:08.050595Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -11,9 +11,9 @@
  "errors": 0,
  "counts": {
   "SALE": 4,
-  "WATCHING": 17,
+  "WATCHING": 18,
   "BOUGHT": 9,
-  "SOLD OUT": 5,
+  "SOLD OUT": 4,
   "BUY": 1
  },
  "items": [
@@ -566,33 +566,35 @@
    "role": "jeans",
    "tier": "mid",
    "brand": "Levi's",
-   "name": "502 Taper Jeans, Rainy Afternoon",
-   "url": "https://jeanstore.co.uk/products/levis%C2%AE-502-regular-tapered-mens-jeans-rainy-afternoon",
+   "name": "502 Taper Jeans, Toasted Hazelnut",
+   "url": "https://jeanstore.co.uk/products/levis%C2%AE-502-regular-tapered-mens-jeans-toasted-hazelnut-gd",
    "check": "shopify",
    "size": "W34 L32",
    "target": 75,
    "fit": {
     "verdict": "good",
-    "note": "Regular thigh, tapered, sits at the waist; 27cm front rise; 1% Lycra."
+    "note": "Same 502 cut: regular thigh, tapered leg, sits at the waist; 10.75in front rise, 14.5in leg opening (W32). Levi's Ease stretch denim, 99% cotton 1% elastane."
    },
+   "note": "Replaces Rainy Afternoon (W34 L32 sold out since mid-November). Garment-dyed stone/ecru denim, so it doesn't duplicate the mid-blue pair already owned.",
    "checked": "2026-12-06",
    "store": "Jeanstore",
-   "image": "https://cdn.shopify.com/s/files/1/2577/9994/files/MB_29507-1831_GLO_CM_D1.jpg?v=1773413280",
-   "price": 95.0,
-   "was": 100.0,
+   "image": "https://cdn.shopify.com/s/files/1/2577/9994/files/MB_29507-1877_GLO_CM_D1_14613b37-7a90-48f2-abc6-ddddcea7aee6.jpg?v=1785512949",
+   "price": 105.0,
+   "was": 110.0,
    "discount_pct": 5,
-   "in_stock": false,
+   "in_stock": true,
    "alt_sizes": [
-    "W29 L32",
     "W30 L32",
+    "W31 L30",
     "W31 L34",
+    "W32 L30",
     "W32 L32",
-    "W33 L34"
+    "W32 L34"
    ],
-   "signal": "SOLD OUT",
+   "signal": "WATCHING",
    "low": 76.0,
    "low_date": "2026-11-20",
-   "change": 0.0
+   "change": 10.0
   },
   {
    "id": 23,
@@ -1605,11 +1607,11 @@
   ]
  },
  "drop": {
-  "date": "2026-12-04",
-  "at": "2026-12-04T09:03:22.369077Z",
-  "subject": "The Drop · Fri 4 Dec: Tan suede Janoski £59.95 (−33%) + 2 more picks",
+  "date": "2026-12-06",
+  "at": "2026-12-06T09:05:08.050595Z",
+  "subject": "The Drop · Sun 6 Dec: Olive cotton tee £14.90 + 2 more picks, 1 back in your size",
   "via": "smtp",
-  "images": 5,
-  "status": "waiting for today's review"
+  "images": 6,
+  "status": "sent"
  }
 }

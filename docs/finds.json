@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T06:15:55.696614Z",
+ "generated": "2026-12-06T09:05:08.050595Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -81,26 +81,6 @@
    "start_price": 59.95
   },
   {
-   "date": "2026-12-03",
-   "brand": "Walk London",
-   "name": "Lambeth Chelsea Boot, brown suede",
-   "short": "Brown suede Chelsea",
-   "url": "https://walklondonshoes.co.uk/products/lambeth-chelsea-boot-brown-suede",
-   "size": "UK 10",
-   "price": 108.0,
-   "category": "Footwear",
-   "why": "A third pair of boots finishes the footwear count, and the brushed-brown Chelsea you've been watching is sold out. This is plain brown suede made in Portugal on a sleek black sole, 40% off (£108, was £180), cheaper than your target for the sold-out pair. Wear it with the 502s and a navy knit, or the navy chinos and a grey marl sweat for the office.",
-   "store": "Walk London",
-   "image": "https://cdn.shopify.com/s/files/1/0252/3276/9072/files/lambeth-chelsea-boot-3402670.jpg?v=1789616306",
-   "price_now": 108.0,
-   "in_stock": true,
-   "discount_pct": 40,
-   "was": 180.0,
-   "verified": "2026-12-06",
-   "since": "2026-12-03",
-   "start_price": 108.0
-  },
-  {
    "date": "2026-12-04",
    "brand": "Uniqlo",
    "name": "100% Merino Crew Neck Jumper, navy",
@@ -119,9 +99,30 @@
    "verified": "2026-12-06",
    "since": "2026-12-04",
    "start_price": 34.9
+  },
+  {
+   "date": "2026-12-06",
+   "brand": "Uniqlo",
+   "name": "AIRism Cotton T-Shirt, olive",
+   "short": "Olive cotton tee",
+   "url": "https://www.uniqlo.com/uk/en/products/E482522-000/00?colorDisplayCode=57&sizeDisplayCode=005",
+   "size": "L",
+   "variant": "Olive",
+   "price": 14.9,
+   "category": "Tees",
+   "why": "Tees are the one role with nothing bought yet, and every everyday, travel and office look starts with one. Plain olive, regular fit and standard length, cotton face with a smooth lining, L in stock at £14.90. Wear it under the grey marl sweat with the 502s, or under the navy merino with the fawn chinos.",
+   "store": "Uniqlo",
+   "image": "https://image.uniqlo.com/UQ/ST3/gb/imagesgoods/482522/item/gbgoods_57_482522_3x4.jpg",
+   "price_now": 14.9,
+   "in_stock": true,
+   "discount_pct": 0,
+   "was": null,
+   "verified": "2026-12-06",
+   "since": "2026-12-06",
+   "start_price": 14.9
   }
  ],
- "picks_updated": "2026-12-05",
+ "picks_updated": "2026-12-06",
  "errors": [],
  "candidates": []
 }
