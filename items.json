@@ -317,15 +317,16 @@
    "role": "jeans",
    "tier": "mid",
    "brand": "Levi's",
-   "name": "502 Taper Jeans, Rainy Afternoon",
-   "url": "https://jeanstore.co.uk/products/levis%C2%AE-502-regular-tapered-mens-jeans-rainy-afternoon",
+   "name": "502 Taper Jeans, Toasted Hazelnut",
+   "url": "https://jeanstore.co.uk/products/levis%C2%AE-502-regular-tapered-mens-jeans-toasted-hazelnut-gd",
    "check": "shopify",
    "size": "W34 L32",
    "target": 75,
    "fit": {
     "verdict": "good",
-    "note": "Regular thigh, tapered, sits at the waist; 27cm front rise; 1% Lycra."
-   }
+    "note": "Same 502 cut: regular thigh, tapered leg, sits at the waist; 10.75in front rise, 14.5in leg opening (W32). Levi's Ease stretch denim, 99% cotton 1% elastane."
+   },
+   "note": "Replaces Rainy Afternoon (W34 L32 sold out since mid-November). Garment-dyed stone/ecru denim, so it doesn't duplicate the mid-blue pair already owned."
   },
   {
    "id": 23,
