@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T23:24:51.758518Z",
+ "generated": "2026-12-07T06:15:54.161300Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -76,7 +76,7 @@
    "in_stock": true,
    "discount_pct": 33,
    "was": 89.95,
-   "verified": "2026-12-06",
+   "verified": "2026-12-07",
    "since": "2026-12-04",
    "start_price": 59.95
   },
@@ -96,7 +96,7 @@
    "in_stock": true,
    "discount_pct": 0,
    "was": null,
-   "verified": "2026-12-06",
+   "verified": "2026-12-07",
    "since": "2026-12-04",
    "start_price": 34.9
   },
@@ -112,12 +112,12 @@
    "category": "Tees",
    "why": "Tees are the one role with nothing bought yet, and every everyday, travel and office look starts with one. Plain olive, regular fit and standard length, cotton face with a smooth lining, L in stock at £14.90. Wear it under the grey marl sweat with the 502s, or under the navy merino with the fawn chinos.",
    "store": "Uniqlo",
-   "image": "https://image.uniqlo.com/UQ/ST3/gb/imagesgoods/482522/item/gbgoods_57_482522_3x4.jpg",
+   "image": "https://image.uniqlo.com/UQ/ST3/WesternCommon/imagesgoods/482522/item/goods_56_482522_3x4.jpg",
    "price_now": 14.9,
    "in_stock": true,
    "discount_pct": 0,
    "was": null,
-   "verified": "2026-12-06",
+   "verified": "2026-12-07",
    "since": "2026-12-06",
    "start_price": 14.9
   }
