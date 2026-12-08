@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T06:15:54.356204Z",
+ "generated": "2026-12-08T09:08:30.608035Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -1009,8 +1009,8 @@
    "store": "John White",
    "image": "https://cdn.shopify.com/s/files/1/0820/7597/5993/files/BryneChelsea-dkbrownseude-1.jpg?v=1783181399",
    "price": 135.0,
-   "was": 280.0,
-   "discount_pct": 52,
+   "was": 320.0,
+   "discount_pct": 58,
    "in_stock": false,
    "alt_sizes": [
     "UK 8",
@@ -1606,11 +1606,11 @@
   ]
  },
  "drop": {
-  "date": "2026-12-06",
-  "at": "2026-12-06T09:05:08.050595Z",
-  "subject": "The Drop · Sun 6 Dec: Olive cotton tee £14.90 + 2 more picks, 1 back in your size",
+  "date": "2026-12-08",
+  "at": "2026-12-08T09:08:30.608035Z",
+  "subject": "The Drop · Tue 8 Dec: Maple suede Wallabee £79.20 (−20%) + 2 more picks, 1 price drop",
   "via": "smtp",
   "images": 6,
-  "status": "waiting for today's review"
+  "status": "sent"
  }
 }
