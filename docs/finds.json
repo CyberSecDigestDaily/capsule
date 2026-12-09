@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T06:15:56.036765Z",
+ "generated": "2026-12-09T09:08:12.361991Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -81,25 +81,24 @@
    "start_price": 79.2
   },
   {
-   "date": "2026-12-06",
-   "brand": "Uniqlo",
-   "name": "AIRism Cotton T-Shirt, olive",
-   "short": "Olive cotton tee",
-   "url": "https://www.uniqlo.com/uk/en/products/E482522-000/00?colorDisplayCode=57&sizeDisplayCode=005",
+   "date": "2026-12-09",
+   "brand": "Albam",
+   "name": "Woven Pocket T-Shirt, navy",
+   "short": "Navy pocket tee",
+   "url": "https://www.stuartslondon.com/products/albam-woven-pocket-t-shirt-navy",
    "size": "L",
-   "variant": "Olive",
-   "price": 14.9,
+   "price": 33.75,
    "category": "Tees",
-   "why": "Tees are the one role with nothing bought yet, and every everyday, travel and office look starts with one. Plain olive, regular fit and standard length, cotton face with a smooth lining, L in stock at £14.90. Wear it under the grey marl sweat with the 502s, or under a knit with the fawn chinos.",
-   "store": "Uniqlo",
-   "image": "https://image.uniqlo.com/UQ/ST3/WesternCommon/imagesgoods/482522/item/goods_56_482522_3x4.jpg",
-   "price_now": 14.9,
+   "why": "Tees are still the one role with nothing bought, and everyday, travel and office looks all start with one. Plain navy cotton with a tonal woven pocket, regular fit and no branding, L in stock at £33.75 (25% off £45). Wear it under the grey marl sweat with the 502s, or under the grey lambswool crew with the fawn chinos.",
+   "store": "Stuarts London",
+   "image": "https://cdn.shopify.com/s/files/1/0943/8307/9771/files/11_cc0b1d75-9eb8-4449-afb6-6fabd0ca73db.jpg?v=1788427498",
+   "price_now": 33.75,
    "in_stock": true,
-   "discount_pct": 0,
-   "was": null,
+   "discount_pct": 25,
+   "was": 45.0,
    "verified": "2026-12-09",
-   "since": "2026-12-06",
-   "start_price": 14.9
+   "since": "2026-12-09",
+   "start_price": 33.75
   },
   {
    "date": "2026-12-08",
@@ -110,7 +109,7 @@
    "size": "L",
    "price": 79.0,
    "category": "Mid-layers & Knits",
-   "why": "Knits are still the biggest gap with none bought, and office, date-night and outdoor looks all lean on one. Plain grey marl, 100% lambswool knitted in Hawick, regular fit with long ribbed cuffs and hem and no branding, L in stock at £79, well under the knit ceiling. Wear it over the olive tee with the navy chinos and Wallabees, or under the olive waxed jacket with the 502s.",
+   "why": "Knits are still the biggest gap with none bought, and office, date-night and outdoor looks all lean on one. Plain grey marl, 100% lambswool knitted in Hawick, regular fit with long ribbed cuffs and hem and no branding, L in stock at £79, well under the knit ceiling. Wear it over the navy pocket tee with the navy chinos and Wallabees, or under the olive waxed jacket with the 502s.",
    "store": "Community Clothing",
    "image": "https://cdn.shopify.com/s/files/1/2530/3930/files/Male_Lambswool-Crew-Neck_Grey_Thigh-Up-Front-3.jpg?v=1697641951",
    "price_now": 79.0,
@@ -122,7 +121,7 @@
    "start_price": 79.0
   }
  ],
- "picks_updated": "2026-12-08",
+ "picks_updated": "2026-12-09",
  "errors": [],
  "candidates": []
 }

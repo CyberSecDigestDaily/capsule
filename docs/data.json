@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T06:15:56.036765Z",
+ "generated": "2026-12-09T09:08:12.361991Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -46,6 +46,7 @@
     "S",
     "M",
     "XL",
+    "XXL",
     "3XL"
    ],
    "signal": "SALE",
@@ -1612,6 +1613,6 @@
   "subject": "The Drop · Tue 8 Dec: Maple suede Wallabee £79.20 (−20%) + 2 more picks, 1 price drop",
   "via": "smtp",
   "images": 6,
-  "status": "waiting for today's review"
+  "status": "quiet day: no email (strong days and Sundays only)"
  }
 }
