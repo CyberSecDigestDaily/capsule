@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T09:08:04.457631Z",
+ "generated": "2026-12-10T12:15:55.526622Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -72,10 +72,10 @@
    "why": "The Wallabee from your Black Friday list just dropped £19.80 to £79.20, 20% off £99, with UK 10 in stock. Nothing in the wardrobe fills the Wallabee slot yet, and maple suede gives office and date-night looks a softer option than the Docs. Wallabees run large, so go true size if your feet are normal or wide; wear them with the fawn chinos and a knit, or the 502s and the navy field jacket.",
    "store": "Parasol Store",
    "image": "https://cdn.shopify.com/s/files/1/0581/4439/1351/files/ClarksOriginalsWallabeeShoeMapleSuede_1.jpg?v=1789029568",
-   "price_now": 79.2,
+   "price_now": 99.0,
    "in_stock": true,
-   "discount_pct": 20,
-   "was": 99.0,
+   "discount_pct": 0,
+   "was": null,
    "verified": "2026-12-10",
    "since": "2026-12-08",
    "start_price": 79.2
