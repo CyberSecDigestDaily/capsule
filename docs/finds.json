@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T06:16:02.188516Z",
+ "generated": "2026-12-11T09:08:37.167821Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -61,24 +61,24 @@
  ],
  "picks": [
   {
-   "date": "2026-12-08",
-   "brand": "Clarks Originals",
-   "name": "Wallabee, maple suede",
-   "short": "Maple suede Wallabee",
-   "url": "https://www.parasolstore.co.uk/products/clarks-wallabee-shoe-maple-suede",
+   "date": "2026-12-11",
+   "brand": "Nike SB",
+   "name": "Zoom Janoski OG+ Premium, tan suede",
+   "short": "Tan suede Janoski",
+   "url": "https://routeone.co.uk/products/nike-sb-zoom-janoski-og-plus-premium-skate-shoes-lt-british-tan-saturn-gold-hemp-black-001184050",
    "size": "UK 10",
-   "price": 79.2,
+   "price": 59.95,
    "category": "Footwear",
-   "why": "The Wallabee from your Black Friday list just dropped £19.80 to £79.20, 20% off £99, with UK 10 in stock. Nothing in the wardrobe fills the Wallabee slot yet, and maple suede gives office and date-night looks a softer option than the Docs. Wallabees run large, so go true size if your feet are normal or wide; wear them with the fawn chinos and a knit, or the 502s and the navy field jacket.",
-   "store": "Parasol Store",
-   "image": "https://cdn.shopify.com/s/files/1/0581/4439/1351/files/ClarksOriginalsWallabeeShoeMapleSuede_1.jpg?v=1789029568",
-   "price_now": 99.0,
+   "why": "The Janoski from your Black Friday list is £59.95 at Route One, a third off £89.95 and right on your target, with UK 10 in stock. It fills the fourth trainer slot with a tonal tan suede skate classic that sits between the white Sambas and the black Air Max. Wear it with the 502s and the grey marl sweat, or the fawn chinos and a navy tee.",
+   "store": "Route One",
+   "image": "https://cdn.shopify.com/s/files/1/0274/4293/7933/files/001184050.jpg?v=1753802126",
+   "price_now": 59.95,
    "in_stock": true,
-   "discount_pct": 0,
-   "was": null,
+   "discount_pct": 33,
+   "was": 89.95,
    "verified": "2026-12-11",
-   "since": "2026-12-08",
-   "start_price": 79.2
+   "since": "2026-12-11",
+   "start_price": 59.95
   },
   {
    "date": "2026-12-09",
@@ -101,27 +101,27 @@
    "start_price": 33.75
   },
   {
-   "date": "2026-12-08",
-   "brand": "Community Clothing",
-   "name": "Lambswool Saddle Shoulder Crew Neck, grey",
-   "short": "Grey lambswool crew",
-   "url": "https://communityclothing.co.uk/products/mens-lambswool-saddle-shoulder-crew-neck-grey",
+   "date": "2026-12-11",
+   "brand": "Uniqlo",
+   "name": "100% Merino Crew Neck Jumper, navy",
+   "short": "Navy merino crew",
+   "url": "https://www.uniqlo.com/uk/en/products/E450535-000/00?colorDisplayCode=69&sizeDisplayCode=005",
    "size": "L",
-   "price": 79.0,
+   "price": 34.9,
    "category": "Mid-layers & Knits",
-   "why": "Knits are still the biggest gap with none bought, and office, date-night and outdoor looks all lean on one. Plain grey marl, 100% lambswool knitted in Hawick, regular fit with long ribbed cuffs and hem and no branding, L in stock at £79, well under the knit ceiling. Wear it over the navy pocket tee with the navy chinos and Wallabees, or under the olive waxed jacket with the 502s.",
-   "store": "Community Clothing",
-   "image": "https://cdn.shopify.com/s/files/1/2530/3930/files/Male_Lambswool-Crew-Neck_Grey_Thigh-Up-Front-3.jpg?v=1697641951",
-   "price_now": 79.0,
+   "why": "Knits are still the biggest gap with none bought, and office, date-night and outdoor looks all need one. Plain fine-gauge navy merino with ribbed cuffs and no branding, L in stock at £34.90, close to target and thin enough to layer under the waxed jacket. Wear it over the navy pocket tee with the fawn chinos and Docs, or with the 502s on a date.",
+   "store": "Uniqlo",
+   "image": "https://image.uniqlo.com/UQ/ST3/gb/imagesgoods/450535/item/gbgoods_07_450535_3x4.jpg",
+   "price_now": 34.9,
    "in_stock": true,
    "discount_pct": 0,
    "was": null,
    "verified": "2026-12-11",
-   "since": "2026-12-08",
-   "start_price": 79.0
+   "since": "2026-12-11",
+   "start_price": 34.9
   }
  ],
- "picks_updated": "2026-12-10",
+ "picks_updated": "2026-12-11",
  "errors": [],
  "candidates": []
 }

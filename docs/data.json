@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T06:16:02.188516Z",
+ "generated": "2026-12-11T09:08:37.167821Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -1609,11 +1609,11 @@
   ]
  },
  "drop": {
-  "date": "2026-12-08",
-  "at": "2026-12-08T09:08:30.608035Z",
-  "subject": "The Drop · Tue 8 Dec: Maple suede Wallabee £79.20 (−20%) + 2 more picks, 1 price drop",
+  "date": "2026-12-11",
+  "at": "2026-12-11T09:08:37.167821Z",
+  "subject": "The Drop · Fri 11 Dec: Tan suede Janoski £59.95 (−33%) + 2 more picks",
   "via": "smtp",
   "images": 6,
-  "status": "waiting for today's review"
+  "status": "sent"
  }
 }
