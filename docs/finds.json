@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12T04:22:20.822879Z",
+ "generated": "2026-12-12T18:15:55.547378Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -81,24 +81,25 @@
    "start_price": 59.95
   },
   {
-   "date": "2026-12-09",
-   "brand": "Albam",
-   "name": "Woven Pocket T-Shirt, navy",
-   "short": "Navy pocket tee",
-   "url": "https://www.stuartslondon.com/products/albam-woven-pocket-t-shirt-navy",
+   "date": "2026-12-12",
+   "brand": "Uniqlo",
+   "name": "AIRism Cotton Crew Neck T-Shirt, olive",
+   "short": "Olive cotton tee",
+   "url": "https://www.uniqlo.com/uk/en/products/E482522-000/00?colorDisplayCode=57&sizeDisplayCode=005",
    "size": "L",
-   "price": 33.75,
+   "variant": "Olive",
+   "price": 14.9,
    "category": "Tees",
-   "why": "Tees are still the one role with nothing bought, and everyday, travel and office looks all start with one. Plain navy cotton with a tonal woven pocket, regular fit and no branding, L in stock at £33.75 (25% off £45). Wear it under the grey marl sweat with the 502s, or under the grey lambswool crew with the fawn chinos.",
-   "store": "Stuarts London",
-   "image": "https://cdn.shopify.com/s/files/1/0943/8307/9771/files/11_cc0b1d75-9eb8-4449-afb6-6fabd0ca73db.jpg?v=1788427498",
-   "price_now": 33.75,
+   "why": "Tees are still the one role with nothing bought, and nearly every look starts with one. Plain olive crew with a cotton face, regular fit and no branding, L in stock at £14.90, so it is an easy base layer to buy two of. Wear it under the navy merino crew with the fawn chinos, or under the grey marl sweat with the 502s.",
+   "store": "Uniqlo",
+   "image": "https://image.uniqlo.com/UQ/ST3/WesternCommon/imagesgoods/482522/item/goods_56_482522_3x4.jpg",
+   "price_now": 14.9,
    "in_stock": true,
-   "discount_pct": 25,
-   "was": 45.0,
+   "discount_pct": 0,
+   "was": null,
    "verified": "2026-12-12",
-   "since": "2026-12-09",
-   "start_price": 33.75
+   "since": "2026-12-12",
+   "start_price": 14.9
   },
   {
    "date": "2026-12-11",
@@ -121,7 +122,7 @@
    "start_price": 34.9
   }
  ],
- "picks_updated": "2026-12-11",
+ "picks_updated": "2026-12-12",
  "errors": [],
  "candidates": []
 }
