@@ -42,7 +42,17 @@ async function cached(ctx, key, fetcher) {
   return data;
 }
 
-/* GET /api/weather?lat=54.7&lon=-5.7 (a place the person picked) or with no place: the connection's rough location. */
+/* The delivery region of a connection, for delivery estimates: Northern Ireland, the rest of the UK, Ireland, or the
+   country code. Cloudflare's own lookup; nothing stored. */
+export function regionOf(cf) {
+  const c = String((cf && cf.country) || "").toUpperCase();
+  if (c === "GB") return String(cf.regionCode || "").toUpperCase() === "NIR" || /^BT/i.test(String(cf.postalCode || "")) ? "ni" : "gb";
+  if (c === "IE") return "ie";
+  return c ? c.toLowerCase() : null;
+}
+
+/* GET /api/weather?lat=54.7&lon=-5.7 (a place the person picked) or with no place: the connection's rough location.
+   Also says which delivery region the connection is in (ship). */
 export async function getWeather(env, request, ctx, url) {
   await limitIP(env, request, "weather", 120, 3600);
   const qs = url.searchParams;
@@ -53,7 +63,7 @@ export async function getWeather(env, request, ctx, url) {
   } else {
     const cf = request.cf || {};
     lat = Number(cf.latitude); lon = Number(cf.longitude);
-    if (!cf.latitude || !cf.longitude || !isFinite(lat) || !isFinite(lon)) return json({none: true}, 200, {"Cache-Control": "private, max-age=600"});
+    if (!cf.latitude || !cf.longitude || !isFinite(lat) || !isFinite(lon)) return json({none: true, ship: regionOf(cf)}, 200, {"Cache-Control": "private, max-age=600"});
     place = String(cf.city || cf.region || "").slice(0, 60);
     from = "connection";
   }
@@ -67,7 +77,7 @@ export async function getWeather(env, request, ctx, url) {
     try { return compactForecast(await r.json()); } catch (e) { return null; }
   });
   if (!data || !data.days.length) throw new HttpError(502, "weather_unavailable", "The forecast isn't available right now.");
-  return json(Object.assign({lat, lon, place, from}, data), 200, {"Cache-Control": "private, max-age=900"});
+  return json(Object.assign({lat, lon, place, from, ship: regionOf(request.cf)}, data), 200, {"Cache-Control": "private, max-age=900"});
 }
 
 /* GET /api/place?q=Bangor: towns to pick from, for the weather. Only the name typed goes to Open-Meteo's geocoder. */

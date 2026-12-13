@@ -89,7 +89,8 @@ const S = {
   occ: "all", shuffle: {}, shuffleAvoid: {}, looks: null, looksAt: -1,
   train: null, taps: 0, prevVisit: null, drawer: null, drawerPushed: false, lastFocus: null, lingerT: 0,
   linkCode: null, notes: null, where: null, rendered: {}, toastT: 0, seenSession: new Set(),
-  wx: null // today's forecast where you are (see loadWeather)
+  wx: null, // today's forecast where you are (see loadWeather)
+  ship: null // each shop's delivery and returns by region (docs/shipping.json)
 };
 const defaultCfg = () => ({counts: {}, caps: {}, pins: {}, owned: {}, profile: {}, closet: {}, resetAt: null, explore: 0.2, theme: "auto", reach: null, rules: null});
 // Per-device bits that never sync: when you last visited (for "new since your last visit"), the one-off v4 import, and
@@ -344,7 +345,8 @@ function gaps() {
   return S.og;
 }
 // house: the owner's house rules (white, loud, logo brands, Claude's vetoes) hide pieces in his view only.
-const ctx = () => ({today: localDay(), gapRoles: gaps().gapRoles, owned: gaps().owned, picks: S.picksKeys, brands: S.brands, sizes: mySizes(), house: ownerView()});
+const ctx = () => ({today: localDay(), gapRoles: gaps().gapRoles, owned: gaps().owned, picks: S.picksKeys, brands: S.brands, sizes: mySizes(), house: ownerView(),
+  noShip: noShipStores()});
 /* Everything visible, ranked. Cached until something changes. by: each visible piece's row (colourways included). */
 function ranked() {
   const day = localDay();
@@ -387,6 +389,58 @@ function setWeather(d) {
   else if (S.view === "outfits") renderOutfits();
   else if (S.view === "you" && !youBusy()) renderYou();
 }
+/* ------------------------------------------------------------------ delivery */
+const REGION_NAME = {gb: "Great Britain", ni: "Northern Ireland", ie: "Ireland"};
+const REGION_SHORT = {gb: "GB", ni: "NI", ie: "Ireland"};
+/* Where things get delivered: what you picked under About you, else the town you picked, else your connection's region. */
+function myRegion() {
+  const p = prof();
+  if (p.ship) return p.ship;
+  const pl = wxPlace();
+  if (pl) return /northern ireland/i.test(pl.name) ? "ni" : /\bireland\b/i.test(pl.name) ? "ie" : /united kingdom|england|scotland|wales/i.test(pl.name) ? "gb" : null;
+  const w = S.wx && S.wx.ship;
+  return REGION_NAME[w] ? w : null;
+}
+const regionNow = () => myRegion() || "gb";
+/* This shop's delivery to you: {rates, cheapest, free200, no, freeOver, returnsDays, returnsFree, checked, note} or null. */
+function deliveryOf(it) {
+  const st = S.ship && S.ship.stores && it && it.store ? S.ship.stores[it.store] : null;
+  if (!st) return null;
+  const reg = regionNow(), to = (st.to || {})[reg];
+  const out = {region: reg, checked: st.checked, freeOver: st.free_over || null, returnsDays: st.returns_days || null,
+    returnsFree: st.returns_free, note: reg === "ni" ? st.ni_note || "" : ""};
+  if (!to) return Object.assign(out, {unknown: true});
+  if (to.no) return Object.assign(out, {no: true});
+  const rates = (to.r || []).filter(r => typeof r[1] === "number");
+  return Object.assign(out, {rates, cheapest: rates[0] || null, free200: !!to.free200});
+}
+/* What delivery adds to this piece's price where you are (0 when it ships free at this price), or null if unknown. */
+function deliveryCost(it) {
+  const d = deliveryOf(it);
+  if (!d || d.no || d.unknown || !d.cheapest) return null;
+  if (d.cheapest[1] === 0) return 0;
+  if (d.freeOver && d.free200 && it.price != null && it.price >= d.freeOver) return 0;
+  return d.cheapest[1];
+}
+const daysText = r => r && r[2] != null ? (r[2] === r[3] ? `${r[2]} day${r[2] === 1 ? "" : "s"}` : `${r[2]}–${r[3]} days`) : "";
+/* "Delivery to NI £4.95, free over £100" / "No delivery to NI" / "" */
+function deliveryLine(it, short) {
+  const d = deliveryOf(it);
+  if (!d || d.unknown) return "";
+  const where = short ? REGION_SHORT[d.region] || d.region : REGION_NAME[d.region] || d.region;
+  if (d.no) return `No delivery to ${where}`;
+  const c = deliveryCost(it);
+  if (c === 0) return `Free delivery to ${where}`;
+  if (c == null) return "";
+  return `Delivery to ${where} ${gbp(c)}${d.freeOver && d.free200 ? `, free over ${gbp(d.freeOver)}` : ""}`;
+}
+/* Shops that don't deliver to you (they sink in the ranking). */
+function noShipStores() {
+  const reg = regionNow(), out = new Set();
+  for (const [lab, st] of Object.entries((S.ship && S.ship.stores) || {})) if (st && st.to && st.to[reg] && st.to[reg].no) out.add(lab);
+  return out;
+}
+
 /* Today's forecast for outfits (docs/outfits.js weatherFlags), or null. */
 function todayWx() {
   const days = (S.wx && S.wx.days) || [];
@@ -457,6 +511,7 @@ function badges(it, x) {
   else if (it.inStock === false) out.push(`<span class="badge muted">${it.restock_watch ? "Restock watch" : "Sold out"}</span>`);
   if (it.disc >= 10 && !isOwned(it)) out.push(`<span class="badge sale">−${it.disc}%</span>`);
   if (isNew(it) && !(x && x.wildcard) && out.length < 2) out.push(`<span class="badge new">New in</span>`);
+  if ((deliveryOf(it) || {}).no) out.push(`<span class="badge muted">No delivery to ${esc(REGION_SHORT[regionNow()] || regionNow())}</span>`);
   if (out.length > 3) out.length = 3;
   return out.length ? `<div class="badges">${out.join("")}</div>` : "";
 }
@@ -1329,11 +1384,16 @@ function dealBits(it) {
   else if (cmp && cmp.cheaper) bits.push(`${gbp(cmp.cheaper.price)} at ${cmp.cheaper.store}`);
   if (gaps().gapRoles.has(it.role)) bits.push("fills an outfit gap");
   if (it.kind === "find") bits.push("checked against your brief");
+  const dl = deliveryLine(it, true);
+  if (dl) bits.push(dl.charAt(0).toLowerCase() + dl.slice(1));
   return {bits, facts: f, cmp};
 }
 function dealMeta(x) {
   const {bits} = dealBits(x.it);
-  return bits.length ? `<p class="meta go">${esc(bits.slice(0, 4).join(" · "))}</p>` : "";
+  // Delivery always shows when known (it's part of the price); the rest, most telling first.
+  const dl = bits.find(b => /delivery to/.test(b));
+  const top = bits.filter(b => b !== dl).slice(0, dl ? 3 : 4).concat(dl ? [dl] : []);
+  return top.length ? `<p class="meta go">${esc(top.join(" · "))}</p>` : "";
 }
 /* Best for you: how well it suits you, then how good the deal really is (a drop we saw beats a sale price that never moves),
    whether it fills a gap in your outfits, and whether it's cheaper elsewhere. */
@@ -1346,13 +1406,17 @@ function dealValue(x) {
   if (facts.higher >= 1) v -= 0.3;
   if (facts.flat) v -= 0.15;
   if (cmp && cmp.cheaper) v -= 0.4;
+  // Delivery where you are counts against the saving.
+  const dc = deliveryCost(it);
+  if (dc) v -= Math.min(dc, 15) / 15 * 0.4;
   return v;
 }
 /* A deal has to be a piece you'd want (a fair match, nothing you've ruled out) and a real reduction: the better the match,
    the smaller the discount it needs. One card per piece: the best deal among its colours and shops. */
 function dealRows() {
   const R = ranked();
-  const rows = R.all.filter(x => x.it.disc >= 10 && x.sc.pct >= 35 && (x.it.disc >= needs(x.sc.pct) || x.it.kind === "find"));
+  // Not a deal if the shop won't deliver to you.
+  const rows = R.all.filter(x => x.it.disc >= 10 && x.sc.pct >= 35 && (x.it.disc >= needs(x.sc.pct) || x.it.kind === "find") && !(deliveryOf(x.it) || {}).no);
   return E.collapse(rows.map(x => Object.assign({}, x, {sc: Object.assign({}, x.sc, {s: x.sc.s + Math.min(x.it.disc, 60) / 100})})))
     .map(x => Object.assign({}, x, {sc: R.by.get(x.it.key) ? R.by.get(x.it.key).sc : x.sc}));
 }
@@ -1461,6 +1525,7 @@ function renderDrawer(it, focus) {
         ${chip("save", e.save ? "Saved" : "Save", e.save)}${chip("pricey", "Too pricey", e.pricey)}${chip("own", "Own similar", e.own)}${chip("bought", "Bought it", e.bought || it.bought)}</div>
     </div>
     <div class="d-sec"><h3>Availability</h3><p>${avail}</p>${money ? `<p class="soft">${esc(money)}</p>` : ""}${sparkHTML(it, hist)}</div>
+    ${deliveryHTML(it)}
     ${wheres.length ? `<div class="d-sec"><h3>Also in your size</h3><ul class="wheres">${wheres.map(o => `<li><a class="card-hit" href="#item=${encodeURIComponent(o.key)}" data-open data-swap>
       <span class="w-shop">${esc(o.store || o.brand || "")}</span><span class="w-col">${esc(cword(colourOfIt(o)) || "")}</span>
       <span class="w-pr num${o.price < (it.price ?? Infinity) - 0.5 ? " red" : ""}">${gbp(o.price)}${o.disc >= 10 ? ` <small>−${o.disc}%</small>` : ""}</span></a></li>`).join("")}</ul></div>` : ""}
@@ -1473,6 +1538,24 @@ function renderDrawer(it, focus) {
     <div class="d-sec menu">${askLink(it)}</div>`;
   $("dBody").dataset.key = it.key;
   if (focus === "similar") { const sim = $("dSim"); if (sim) setTimeout(() => sim.scrollIntoView({block: "start"}), 60); }
+}
+/* Delivery to you and returns, from the shop's own quotes (checked weekly) and its policies. */
+function deliveryHTML(it) {
+  const d = deliveryOf(it);
+  if (!d) return "";
+  const where = REGION_NAME[d.region] || d.region, lines = [];
+  if (d.no) lines.push(`<b>Doesn't deliver to ${esc(where)}</b>, by its own checkout.`);
+  else if (d.unknown) lines.push(`Delivery to ${esc(where)} wasn't quoted when it was last checked.`);
+  else {
+    lines.push(`To ${esc(where)}: ${d.rates.slice(0, 3).map(r => `${esc(r[0].replace(/\s*\(.*\)$/, ""))} ${r[1] === 0 ? "free" : gbp(r[1])}${daysText(r) ? ` (${daysText(r)})` : ""}`).join(", ")}.`);
+    if (d.freeOver && d.free200) lines.push(`Free over ${gbp(d.freeOver)}.`);
+    else if (d.free200 && !d.freeOver) lines.push("Free on bigger orders.");
+    else if (!d.free200 && d.region !== "gb" && d.cheapest && d.cheapest[1] > 0) lines.push("No free delivery here, whatever you spend.");
+  }
+  if (d.note) lines.push(`<span class="soft">The shop says: “${esc(d.note)}”</span>`);
+  const ret = d.returnsDays ? `Returns within ${d.returnsDays} days${d.returnsFree === true ? ", free" : d.returnsFree === false ? ", you pay the postage" : ""}.` : "";
+  return `<div class="d-sec"><h3>Delivery and returns</h3><p>${lines.join(" ")}</p>${ret ? `<p>${esc(ret)}</p>` : ""}
+    <p class="soft">From ${esc(it.store)}'s own checkout and policies, checked ${esc(dayName(d.checked || localDay()))}. <button class="linkish" data-go="you" data-anchor="pAbout">Not in ${esc(where)}?</button></p></div>`;
 }
 function traitList(it) {
   const m = model();
@@ -1642,6 +1725,7 @@ function addKeySheet(from) {
 const BUILD = [["slim", "Slim"], ["athletic", "Athletic"], ["broad", "Broad shoulders"], ["middle", "Carry weight at the middle"], ["solid", "Solid build"], ["tall", "Long arms and legs"]];
 const FITPREF = [["slim", "Slim"], ["regular", "Regular"], ["relaxed", "Relaxed"]];
 const CLIMATE = [["cold", "Cold"], ["cool-wet", "Cool and wet"], ["mild", "Mild"], ["warm", "Warm"]];
+const SHIP_TO = [["gb", "Great Britain"], ["ni", "Northern Ireland"], ["ie", "Ireland"]];
 const SKIN = [["fair", "Fair"], ["light", "Light"], ["medium", "Medium"], ["olive", "Olive"], ["brown", "Brown"], ["deep", "Deep"]];
 const HAIR = [["blonde", "Blonde"], ["red", "Red or ginger"], ["brown", "Brown"], ["black", "Black"], ["grey", "Grey"]];
 const AVOIDF = [["wool", "Itchy wool"], ["synthetic", "Synthetics"], ["acrylic", "Acrylic"], ["linen", "Linen"], ["fleece", "Fleece"], ["cord", "Corduroy"], ["waxed", "Waxed cotton"]];
@@ -1695,6 +1779,8 @@ function profileForm() {
     <p class="plabel">Skin</p>${chips("skin", SKIN)}<p class="plabel">Hair</p>${chips("hair", HAIR)}
     <h3 class="sub3">Today's weather <span class="faint">your outfits follow it</span></h3>${wxPickerHTML()}
     <p class="plabel">Usually where you live</p>${chips("climate", CLIMATE)}
+    <h3 class="sub3">Delivery to <span class="faint">prices and deals include delivery here</span></h3>${chips("ship", SHIP_TO)}
+    <p class="soft">${prof().ship ? "" : `Set from ${wxPlace() ? "your town" : "your connection"}: ${esc(REGION_NAME[regionNow()] || "Great Britain")}. Pick one to fix it.`}</p>
     <h3 class="sub3">Fabrics to avoid <span class="faint">they sink to the bottom</span></h3>${chips("avoid", AVOIDF, true)}
   </div>`;
 }
@@ -2444,6 +2530,7 @@ function wire() {
     const go = t.closest("[data-go]");
     if (go) {
       ev.preventDefault();
+      if (S.drawer && go.closest("#drawer")) { S.drawerPushed = false; closeDrawer(true); }
       if (go.dataset.saved) { S.savedTab = device.savedTab = go.dataset.saved; saveDevice(); S.rendered.saved = -1; }
       if (go.dataset.dealSort) { S.deals.sort = go.dataset.dealSort; S.deals.cat = "all"; S.rendered.deals = -1; }
       show(go.dataset.go);
@@ -2751,5 +2838,6 @@ async function init() {
   if (kv.item && !S.drawer) openDrawer(kv.item, {});
   acctReady.catch(() => {});
   loadWeather();
+  getJSON("shipping.json", null).then(d => { if (d && d.stores) { S.ship = d; bump(); if (S.view === "deals") renderDeals(); refreshDrawer(); } });
 }
 init();

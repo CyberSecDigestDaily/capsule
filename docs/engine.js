@@ -677,7 +677,7 @@ export const DRESS_SIZES = [4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26];
 export const PROFILE = {
   num: {height: [120, 230], weight: [35, 250], chest: [60, 170], waist: [50, 170], seat: [60, 180], inseam: [50, 110], shoe: [2, 16], trw: [24, 50], trl: [24, 38],
     dress: [4, 26]},
-  one: {fit: ["slim", "regular", "relaxed"], top: SIZES, wtop: W_SIZES, outer: SIZES, climate: ["cold", "cool-wet", "mild", "warm"],
+  one: {fit: ["slim", "regular", "relaxed"], top: SIZES, wtop: W_SIZES, outer: SIZES, climate: ["cold", "cool-wet", "mild", "warm"], ship: ["gb", "ni", "ie"],
     skin: ["fair", "light", "medium", "olive", "brown", "deep"], hair: ["blonde", "red", "brown", "black", "grey"], units: ["metric", "imperial"]},
   many: {build: ["slim", "athletic", "broad", "middle", "solid", "tall"], avoid: ["wool", "synthetic", "acrylic", "linen", "fleece", "cord", "waxed"]}
 };
@@ -965,6 +965,8 @@ export function score(m, it, ctx) {
     const up = (it.disc || 0) >= 25 ? -0.5 : -1.6;
     s += up; adj.push(["enough", up]);
   }
+  // A shop that doesn't deliver where you are: it sinks (its pieces still show, marked, in case the shop's data is wrong).
+  if (c.noShip && it.store && c.noShip.has(it.store)) { s -= 1.2; adj.push(["ship", -1.2]); }
   // Deals are boosted a little (they have their own tab): never enough to lift a weak match over a strong one.
   if (it.disc) { const d = 0.4 * Math.min(it.disc, 50) / 50; s += d; adj.push(["deal", d]); }
   if (it.firstSeen && c.today && daysBetween(it.firstSeen, c.today) <= 2) { s += 0.3; adj.push(["new", 0.3]); }

@@ -4,7 +4,7 @@
 import {createRequire} from "node:module";
 import {webcrypto as crypto} from "node:crypto";
 import {mkdirSync, readFileSync} from "node:fs";
-import {itemKey} from "../docs/engine.js";
+import {itemKey, normItem, sizeOk} from "../docs/engine.js";
 
 // Playwright is resolved the CommonJS way so a globally installed copy works too.
 const {chromium} = createRequire(import.meta.url)("playwright");
@@ -51,6 +51,9 @@ for (const [words, brand] of W_STYLES) for (const [kind, role] of W_KINDS) for (
     f: "2026-11-20", src: "new", z: "", zs, g: wn % 10 === 0 ? "u" : "w"});
 }
 const W_FIT = new Set(W_POOL.items.filter(x => x.zs.some(z => ["D10", "UK5", "EU38", "W26L30", "W28L32"].includes(z))).map(x => x.k));
+// Unisex pieces from the menswear pool show for everyone (today's data decides which), in her sizes only.
+const UNI = new Map(JSON.parse(readFileSync(new URL("../docs/pool.json", import.meta.url), "utf8")).items.filter(x => x.g === "u").map(x => [x.k, x]));
+const forHer = k => W_FIT.has(k) || (UNI.has(k) && sizeOk(normItem(UNI.get(k), "pool"), {dress: 10, shoe: 5}));
 
 const browser = await chromium.launch();
 const problems = [];
@@ -395,6 +398,41 @@ ok(/7°, rain/.test(await desk.locator("#dayBlock .dtile").first().textContent()
 await desk.waitForTimeout(1600);
 const deskPlace = await desk.evaluate(() => fetch("/api/state?since=0").then(r => r.json()).then(j => j.cfg && j.cfg.profile && j.cfg.profile.place));
 ok(/^54\.7,-5\.7\|Bangor, Northern Ireland/.test(deskPlace || ""), "the town is saved to the account, to about 10 km", deskPlace);
+
+section("Delivery and returns to where you are");
+{
+  // Two of today's shops: one delivers to Northern Ireland for £9.95 and never free, one won't deliver there at all.
+  const pj = JSON.parse(readFileSync(new URL("../docs/pool.json", import.meta.url), "utf8"));
+  const stores = [...new Set(pj.items.map(x => x.s))];
+  const [shipA, shipB] = stores;
+  const fixture = {generated: new Date().toISOString(), regions: {gb: "Great Britain", ni: "Northern Ireland", ie: "Ireland"}, stores: {
+    [shipA]: {host: "a.example", checked: new Date().toISOString().slice(0, 10), to: {gb: {r: [["Standard (2-3 days)", 4.95, 2, 3]], free200: true},
+      ni: {r: [["NI Standard (4-6 working days)", 9.95, 4, 6]], free200: false}, ie: {no: true}}, free_over: 100, returns_days: 28, returns_free: false},
+    [shipB]: {host: "b.example", checked: new Date().toISOString().slice(0, 10), to: {gb: {r: [["Standard", 3.95, null, null]]}, ni: {no: true}},
+      ni_note: "We are unable to ship to Northern Ireland."}}};
+  await desk.route("**/shipping.json", route => route.fulfill({json: fixture}));
+  await desk.evaluate(() => history.replaceState(null, "", "#deals"));
+  await desk.reload();
+  await desk.waitForSelector("#dealsGrid");
+  await desk.waitForTimeout(600);
+  const dealKeys = await desk.locator("#dealsGrid .card[data-key]").evaluateAll(els => els.map(e => e.dataset.key));
+  const storeOf = Object.fromEntries(pj.items.map(x => [x.k, x.s]));
+  ok(!dealKeys.some(k => storeOf[k] === shipB), "a shop that won't deliver to NI has no deals", dealKeys.filter(k => storeOf[k] === shipB).slice(0, 2));
+  const keyA = pj.items.find(x => x.s === shipA).k;
+  await desk.goto(BASE + "/#item=" + encodeURIComponent(keyA));
+  await desk.waitForSelector("#drawer:not(.closed) #dTitle");
+  const dtext = await desk.locator("#dBody").textContent();
+  ok(/To Northern Ireland: NI Standard £9\.95 \(4–6 days\)/.test(dtext) && /No free delivery here/.test(dtext) && /Returns within 28 days, you pay the postage/.test(dtext),
+    "the piece page quotes delivery to NI and the returns", dtext.slice(dtext.indexOf("Delivery and returns"), dtext.indexOf("Delivery and returns") + 220));
+  await shot(desk, "16c-desk-delivery");
+  const keyB = pj.items.find(x => x.s === shipB).k;
+  await desk.goto(BASE + "/#item=" + encodeURIComponent(keyB));
+  await desk.waitForFunction(k => document.querySelector("#dBody") && document.querySelector("#dBody").dataset.key === k, keyB);
+  ok(/Doesn't deliver to Northern Ireland/.test(await desk.locator("#dBody").textContent()), "and says when a shop won't deliver there");
+  await desk.unroute("**/shipping.json");
+  await desk.goto(BASE + "/#for-you");
+  await desk.waitForSelector("#fyGrid .card[data-key]");
+}
 await desk.click("#who");
 await desk.waitForSelector("#pAbout #wxQ");
 await desk.waitForSelector("#pDevices .li.pk");
@@ -583,8 +621,8 @@ for (let i = 0; i < 40; i++) {
 }
 await wren.waitForSelector("#view-train .tdone");
 await shot(wren, "25-wren-taste-done");
-ok(tasted.length >= 20 && tasted.every(k => /^fixture\.example/.test(k)), "the taste test is womenswear only", {n: tasted.length, odd: tasted.filter(k => !/^fixture/.test(k)).slice(0, 3)});
-ok(tasted.every(k => W_FIT.has(k)), "and only in her sizes (a 10, a UK 5)", tasted.filter(k => !W_FIT.has(k)).slice(0, 3));
+ok(tasted.length >= 20 && tasted.every(k => /^fixture\.example/.test(k) || UNI.has(k)), "the taste test is womenswear (and unisex) only", {n: tasted.length, odd: tasted.filter(k => !/^fixture/.test(k) && !UNI.has(k)).slice(0, 3)});
+ok(tasted.every(forHer), "and only in her sizes (a 10, a UK 5)", tasted.filter(k => !forHer(k)).slice(0, 3));
 const tastedKinds = new Set(W_POOL.items.filter(x => tasted.includes(x.k)).map(x => x.r));
 ok(tastedKinds.size >= 5, "every kind of piece", [...tastedKinds]);
 ok(/Going out|Alternative/.test(await wren.locator("#view-train .tdone").textContent()), "what it learned, in plain words", (await wren.locator("#view-train .tdone").textContent()).slice(0, 200));
@@ -601,7 +639,7 @@ ok(wrenState.brief.v === 2 && JSON.stringify(wrenState.brief.dept) === '["w"]' &
 await wren.click(".dock [data-view=for-you]");
 await wren.waitForSelector("#fyGrid .card[data-key]");
 const wrenKeys = await wren.locator("#fyGrid .card[data-key]").evaluateAll(els => els.map(e => e.dataset.key));
-ok(wrenKeys.length >= 4 && wrenKeys.every(k => /^fixture\.example/.test(k) && W_FIT.has(k)), "her feed: womenswear in her sizes", wrenKeys.slice(0, 4));
+ok(wrenKeys.length >= 4 && wrenKeys.every(forHer), "her feed: womenswear (and unisex) in her sizes", wrenKeys.filter(k => !forHer(k)).slice(0, 4));
 const wrenTop = W_POOL.items.find(x => x.k === wrenKeys[0]);
 ok(wrenTop && /Velvet|Bodycon/.test(wrenTop.n), "led by what she loved", wrenTop && wrenTop.n);
 ok(await wren.locator("#fyFilters [data-f=dresses], #fyFilters [data-filter=dresses], #fyFilters button").evaluateAll(els => els.some(e => /Dresses/.test(e.textContent))), "a Dresses filter");

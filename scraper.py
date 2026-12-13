@@ -27,6 +27,7 @@ Optional env SKIP_IF_FRESH_HOURS: exit early when data is newer than this (used 
 fallback schedule once the Cloudflare cron is dispatching on time).
 """
 import datetime as dt
+import http.cookiejar
 import json
 import os
 import re
@@ -1115,6 +1116,220 @@ def run_pool(cfg, prev_pools, vetoed_urls):
     return pools, errors
 
 
+# ---------------------------------------------------------------- delivery and returns
+# What each shop charges to deliver to a sample address in each region, read from the shop itself: Shopify's cart API
+# quotes its real rates for a postcode, the way its own checkout would. Plus the returns window and whether returns are
+# free, from the shop's refund policy. A region is a sample postcode; add one here and the site picks it up.
+SHIP_REGIONS = {
+    "gb": {"label": "Great Britain", "country": "United Kingdom", "province": "", "zip": "SW1A 1AA"},
+    "ni": {"label": "Northern Ireland", "country": "United Kingdom", "province": "", "zip": "BT1 1AA"},
+    "ie": {"label": "Ireland", "country": "Ireland", "province": "Dublin", "zip": "D02 X285"},
+}
+SHIP_STALE_DAYS = 6       # re-check a shop about once a week
+SHIP_PER_RUN = 10         # shops per run (three runs a day: every shop within a couple of days)
+SHIP_BUDGET_S = 240       # and never more than four minutes of a run
+BIG_CART = 200            # a cart this size shows whether delivery becomes free
+
+
+def ship_days(name):
+    """Delivery days from a rate's name: "Standard (3-5 working days)" -> [3, 5], "Next Day" -> [1, 1]."""
+    n = (name or "").lower()
+    m = re.search(r"(\d{1,2})\s*(?:-|–|to)\s*(\d{1,2})\s*(?:working\s+|business\s+)?days?", n)
+    if m:
+        a, b = int(m.group(1)), int(m.group(2))
+        return [min(a, b), max(a, b)] if max(a, b) <= 30 else None
+    m = re.search(r"(\d{1,2})\s*(?:working\s+|business\s+)?days?", n)
+    if m and int(m.group(1)) <= 30:
+        return [int(m.group(1)), int(m.group(1))]
+    if re.search(r"next[\s-]*(?:working[\s-]*)?day", n):
+        return [1, 1]
+    return None
+
+
+def parse_rates(j):
+    """Shopify's shipping_rates.json -> [[name, price, min_days, max_days], ...] cheapest first, or None if it gave none."""
+    rates = (j or {}).get("shipping_rates")
+    if not isinstance(rates, list):
+        return None
+    out = []
+    for r in rates[:8]:
+        try:
+            price = round(float(r.get("price")), 2)
+        except (TypeError, ValueError):
+            continue
+        name = re.sub(r"\s+", " ", str(r.get("presentment_name") or r.get("name") or "Delivery")).strip()[:60]
+        days = None
+        dd = r.get("delivery_days")
+        if isinstance(dd, list) and dd and all(isinstance(x, int) for x in dd):
+            days = [min(dd), max(dd)]
+        days = days or ship_days(name)
+        out.append([name, price] + (days or [None, None]))
+    out.sort(key=lambda x: x[1])
+    return out
+
+
+def policy_facts(ship_text, refund_text):
+    """What the policies say: a free-delivery threshold, a note about Northern Ireland, the returns window and cost."""
+    st, rt = (ship_text or "").lower(), (refund_text or "").lower()
+    out = {}
+    m = re.search(r"free[^.]{0,80}?(?:over|above|when you spend|spend(?:ing)? over|orders of|for orders over|orders over|of more than)\s*£\s?(\d{2,3})", st)
+    if m:
+        out["free_over"] = int(m.group(1))
+    for sent in re.split(r"(?<=[.!?])\s+", ship_text or ""):
+        if re.search(r"northern ireland", sent, re.I) and 15 < len(sent) < 260:
+            out["ni_note"] = re.sub(r"\s+", " ", sent).strip()[:200]
+            break
+    best = None
+    for m in re.finditer(r"(\d{1,3})\s*(?:-|\s)?(?:calendar |working |business )?days?", rt):
+        n = int(m.group(1))
+        ctx = rt[max(0, m.start() - 90):m.end() + 90]
+        if 7 <= n <= 365 and re.search(r"return|refund|exchange", ctx):
+            best = n
+            break
+    if best:
+        out["returns_days"] = best
+    if re.search(r"free (?:uk )?returns?|returns? (?:are|is) free|free of charge to return|free return label|free returns? label", rt):
+        out["returns_free"] = True
+    elif re.search(r"(?:responsible for|cover|pay(?:ing)? for|at your own)[^.]{0,60}(?:return (?:shipping|postage|delivery|costs?)|cost of return|own (?:shipping|postage))|"
+                   r"return (?:shipping|postage) (?:costs? )?(?:is|are) (?:not refundable|non[- ]refundable|your responsibility)|(?:fee|charge) of £\s?\d", rt):
+        out["returns_free"] = False
+    return out
+
+
+class ShopCart:
+    """A cookie-keeping session with one Shopify shop, for its cart API."""
+
+    def __init__(self, store):
+        self.store = store
+        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+    def call(self, path, body=None, timeout=20):
+        url = f"https://{self.store}{path}"
+        hdrs = {"User-Agent": BROWSER_UA, "Accept": "application/json", "Accept-Language": "en-GB,en;q=0.9"}
+        data = None
+        if body is not None:
+            data = json.dumps(body).encode("utf-8")
+            hdrs["Content-Type"] = "application/json"
+        wait = 1.0 - (time.monotonic() - _last_hit.get(self.store, 0))
+        if wait > 0:
+            time.sleep(wait)
+        _last_hit[self.store] = time.monotonic()
+        try:
+            with self.opener.open(urllib.request.Request(url, data=data, headers=hdrs, method="POST" if body is not None else "GET"), timeout=timeout) as r:
+                text = r.read().decode("utf-8", "replace")
+                return r.status, (json.loads(text) if text.strip().startswith(("{", "[")) else {})
+        except urllib.error.HTTPError as e:
+            try:
+                text = e.read().decode("utf-8", "replace")
+                return e.code, (json.loads(text) if text.strip().startswith(("{", "[")) else {})
+            except Exception:
+                return e.code, {}
+
+    def rates(self, region):
+        q = urllib.parse.urlencode({"shipping_address[zip]": region["zip"], "shipping_address[country]": region["country"],
+                                    "shipping_address[province]": region["province"]})
+        code, j = self.call(f"/cart/shipping_rates.json?{q}")
+        rates = parse_rates(j) if code == 200 else None
+        if rates is None and code in (200, 202):
+            # Carrier-calculated rates are worked out in the background: ask, then collect.
+            self.call(f"/cart/prepare_shipping_rates.json?{q}", body={})
+            for _ in range(3):
+                time.sleep(1.5)
+                code, j = self.call(f"/cart/async_shipping_rates.json?{q}")
+                if code == 200 and parse_rates(j) is not None:
+                    rates = parse_rates(j)
+                    break
+        if code == 422 or (rates is not None and not rates):
+            return {"no": True}  # the shop doesn't deliver there
+        return {"r": rates} if rates else None
+
+
+def cheap_variant(store):
+    """A cheap, in-stock variant to put in the cart (from the pages this run already fetched, else the shop's newest)."""
+    prods = []
+    for (st, _coll, _page), d in _page_cache.items():
+        if st == store and isinstance(d, dict):
+            prods += d.get("products", [])
+    if not prods:
+        try:
+            prods = (fetch_json(f"https://{store}/products.json?limit=60", tries=2, gap=1.0) or {}).get("products", [])
+        except Exception:
+            prods = []
+    best = None
+    for p in prods:
+        if re.search(r"gift ?card|voucher|donation|sample|e-?gift", f"{p.get('title', '')} {p.get('product_type', '')}", re.I):
+            continue
+        for v in p.get("variants") or []:
+            try:
+                price = float(v.get("price"))
+            except (TypeError, ValueError):
+                continue
+            if v.get("available") and 5 <= price <= 150 and (not best or price < best[1]):
+                best = (v.get("id"), price)
+    return best
+
+
+def check_shipping(store, label):
+    """One shop's delivery to each region (rates, and whether a big cart ships free) and its returns policy."""
+    out = {"host": store, "checked": TODAY, "to": {}}
+    v = cheap_variant(store)
+    if not v or not v[0]:
+        out["err"] = "nothing in stock to price delivery with"
+        return out
+    vid, price = v
+    cart = ShopCart(store)
+    code, _ = cart.call("/cart/add.js", {"items": [{"id": vid, "quantity": 1}]})
+    if code != 200:
+        out["err"] = f"cart refused ({code})"
+        return out
+    for key, region in SHIP_REGIONS.items():
+        got = cart.rates(region)
+        if got:
+            out["to"][key] = got
+    # A bigger basket: does delivery become free?
+    qty = max(2, min(20, int(BIG_CART // max(price, 1)) + 1))
+    code, _ = cart.call("/cart/change.js", {"id": vid, "quantity": qty})
+    if code == 200:
+        for key in ("gb", "ni"):
+            if key in out["to"] and out["to"][key].get("r"):
+                big = cart.rates(SHIP_REGIONS[key])
+                if big and big.get("r"):
+                    out["to"][key]["free200"] = big["r"][0][1] == 0
+    cart.call("/cart/clear.js", {})
+    texts = {}
+    for name in ("shipping-policy", "refund-policy"):
+        try:
+            texts[name] = page_text(fetch_raw(f"https://{store}/policies/{name}", tries=1, gap=1.0, headers={"Accept": "text/html"}))[:20000]
+        except Exception:
+            texts[name] = ""
+    out.update(policy_facts(texts.get("shipping-policy"), texts.get("refund-policy")))
+    return out
+
+
+def run_shipping(finder, prev):
+    """Check the shops whose delivery details are oldest, a few per run, within a time budget."""
+    pc = (finder or {}).get("pool") or {}
+    shops = {}
+    for src in pc.get("sources") or []:
+        shops.setdefault(src.get("label") or src["store"], src["store"])
+    stores = dict((prev or {}).get("stores") or {})
+    stores = {k: v for k, v in stores.items() if k in shops}  # shops that left the pool drop out
+    due = sorted(shops, key=lambda lab: (stores.get(lab) or {}).get("checked", ""))
+    due = [lab for lab in due if (NOW.date() - dt.date.fromisoformat((stores.get(lab) or {}).get("checked", "2000-01-01"))).days >= SHIP_STALE_DAYS]
+    started, done, errors = time.monotonic(), 0, []
+    for lab in due[:SHIP_PER_RUN]:
+        if time.monotonic() - started > SHIP_BUDGET_S:
+            break
+        try:
+            stores[lab] = check_shipping(shops[lab], lab)
+            done += 1
+        except Exception as e:
+            errors.append(f"{lab}: {str(e)[:80]}")
+            stores[lab] = dict(stores.get(lab) or {"host": shops[lab], "to": {}}, checked=TODAY, err=str(e)[:80])
+    return {"generated": NOW.isoformat().replace("+00:00", "Z"), "regions": {k: v["label"] for k, v in SHIP_REGIONS.items()},
+            "stores": dict(sorted(stores.items()))}, done, errors
+
+
 WOMENS_ROLES = {"dress", "skirt", "heel", "top", "jumpsuit"}
 
 
@@ -1738,6 +1953,7 @@ def main():
     prev_pools = [load(DOCS / "pool.json", {"items": []}), load(DOCS / "pool-w.json", {"items": []})]
     pools, pool_errors = run_pool(finder, prev_pools, vetoed_urls) if finder else ({"m": {"items": []}, "w": {"items": []}}, [])
     picked = verify_picks(picks, prev_finds.get("picks", []))
+    shipping, ship_done, ship_errors = run_shipping(finder, load(DOCS / "shipping.json", {}))
 
     # ---- alerts: only changes since the previous run
     lines = []
@@ -1767,6 +1983,7 @@ def main():
     save(DOCS / "history.json", hist, compact=True)
     save(DOCS / "pool.json", pools["m"], compact=True)
     save(DOCS / "pool-w.json", pools["w"], compact=True)
+    save(DOCS / "shipping.json", shipping, compact=True)
     save(DOCS / "finds.json", {"generated": NOW.isoformat().replace("+00:00", "Z"), "finds": finds,
                                "picks": picked, "picks_updated": picks.get("updated"), "errors": finder_errors,
                                "candidates": candidates})
@@ -1789,6 +2006,9 @@ def main():
         print(f"pool ({name}): {pl.get('count', 0)} pieces from {len(pl.get('stores', {}))} shops")
     for e in pool_errors:
         print("pool:", e)
+    print(f"delivery: {ship_done} shops checked this run, {len(shipping['stores'])} on file")
+    for e in ship_errors:
+        print("delivery:", e)
 
 
 if __name__ == "__main__":
