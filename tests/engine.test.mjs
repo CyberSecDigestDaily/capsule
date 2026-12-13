@@ -31,6 +31,25 @@ t("negated claims don't count ('no logo', 'not boxy')", () => {
   assert.ok(!it.traits.includes("det:logo"), it.traits.join());
   assert.ok(!it.traits.includes("fit:boxy"), it.traits.join());
 });
+t("logos: a logo the title names is a graphic, a small one isn't, trucker caps carry a badge, patch pockets aren't logos", () => {
+  const has = (o, t) => pool(o).traits.includes(t);
+  assert.ok(has({n: "P-6 Logo Uprisal Hoodie", r: "hoodie"}, "x:graphic") && has({n: "P-6 Logo Uprisal Hoodie", r: "hoodie"}, "det:logo"));
+  assert.ok(has({n: "Small Logo Tee, navy", r: "tee"}, "det:logo") && !has({n: "Small Logo Tee, navy", r: "tee"}, "x:graphic"));
+  assert.ok(has({n: "Odyssey Mesh Cap, Rich Navy", r: "cap"}, "det:logo"));
+  assert.ok(!has({n: "Patch Pocket Overshirt, olive", r: "overshirt"}, "det:logo"));
+  assert.ok(has({n: "Waffle Crew, olive", r: "knit", t: "subtle-branding Knitwear"}, "det:smalllogo"));
+  assert.ok(has({n: "M1906NK Pale Moss", c: "Footwear"}, "det:chunky"), "model numbers with letters attached are read");
+});
+t("the owner's brief sinks logos properly; a discount lifts the rank but never the match %", () => {
+  const owner = E.makeModel({brief: {v: 1, rubric: true, colours: {navy: "love"}}, entries: {}});
+  const plain = pool({u: "https://shop.example/products/plain", n: "Loopback Hoodie, navy", r: "hoodie"});
+  const logo = pool({u: "https://shop.example/products/logo", n: "Loopback Hoodie, navy", r: "hoodie", t: "embroidered logo"});
+  assert.ok(E.score(owner, logo, {}).pct < E.score(owner, plain, {}).pct - 10, "a logo costs real match");
+  const sale = pool({u: "https://shop.example/products/sale", n: "Loopback Hoodie, navy", r: "hoodie", p: 35, w: 70, d: 50});
+  const a = E.score(owner, plain, {}), b = E.score(owner, sale, {});
+  assert.equal(a.pct, b.pct, "same piece, same match");
+  assert.ok(b.s > a.s, "the reduced one ranks higher");
+});
 t("washed finish and texture are read", () => {
   const it = pool({n: "Garment Dyed Waffle Henley, black", r: "tee"});
   assert.ok(it.traits.includes("w:washed") && it.traits.includes("x:waffle") && it.traits.includes("c:black"));
@@ -247,6 +266,38 @@ t("merging two copies: the later deliberate tap wins, counters take the larger",
   assert.equal(m.t, "2026-10-29T11:00:00Z");
   const c = {t: "2026-10-29T12:00:00Z", et: "2026-10-29T12:00:00Z"};
   assert.equal(E.mergeEntry(a, c).s, undefined, "an undo made later wins");
+});
+const sigOf = e => JSON.stringify(E.ENTRY_KEYS.map(k => e[k] === undefined ? null : e[k]));
+t("merging is the same whichever copy you start from, and merging a copy into itself changes nothing", () => {
+  // The sync loop of Dec 2026: same day, different price and rest, each side kept its own copy forever.
+  const server = {t: "2026-12-13T08:00:00.000Z", sd: "2026-12-13", shownTotal: 2, shown: 2, lp: 99.95};
+  const phone = {t: "2026-12-13T09:20:00.000Z", et: "2026-12-13T09:20:00.000Z", pricey: 1, sd: "2026-12-13", st: "2026-12-13T09:20:00.000Z", shown: 2, lp: 69.97, cool: "2027-01-12"};
+  assert.equal(sigOf(E.mergeEntry(server, phone)), sigOf(E.mergeEntry(phone, server)));
+  const m = E.mergeEntry(server, phone);
+  assert.equal(m.lp, 69.97, "the 'too pricey' tap keeps its price");
+  assert.equal(m.cool, "2027-01-12", "and its rest");
+  assert.equal(sigOf(E.mergeEntry(m, m)), sigOf(m));
+  // Older copies with no st: still one answer, whichever side merges.
+  const x = {t: "2026-12-13T08:00:00.000Z", sd: "2026-12-13", lp: 99.95}, y = {t: "2026-12-13T08:00:00.000Z", sd: "2026-12-13", lp: 79.95};
+  assert.equal(sigOf(E.mergeEntry(x, y)), sigOf(E.mergeEntry(y, x)));
+});
+t("random copies always settle: one push and the device and server agree", () => {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648, pick = a => a[Math.floor(rnd() * a.length)];
+  const iso = h => `2026-12-13T0${h}:00:00.000Z`;
+  const one = () => {
+    const e = {t: iso(pick([1, 2, 3]))};
+    if (rnd() < 0.6) { e.s = pick(["love", "like", "no", "nope"]); if (rnd() < 0.7) e.et = iso(pick([1, 2, 3])); }
+    for (const k of ["wins", "open", "shownTotal"]) if (rnd() < 0.4) e[k] = 1 + Math.floor(rnd() * 5);
+    if (rnd() < 0.7) { e.sd = pick(["2026-12-12", "2026-12-13"]); e.lp = pick([59.95, 99.95]); if (rnd() < 0.5) e.st = iso(pick([1, 2, 3])); if (rnd() < 0.3) e.cool = "2027-01-01"; }
+    return e;
+  };
+  for (let i = 0; i < 3000; i++) {
+    const a = one(), b = one();
+    const server = E.mergeEntry(b, a); // the server merges what the device sent into its copy
+    const device = E.mergeEntry(a, server); // the device takes the echo
+    assert.equal(sigOf(device), sigOf(server), JSON.stringify({a, b}));
+  }
 });
 t("settings patches round-trip", () => {
   const a = {owned: {s1: 1, "3": 1}, pins: {"c:olive": 1.5}, counts: {tees: 4}, caps: {}, explore: 0.2, theme: "auto"};

@@ -4,11 +4,14 @@
    account's copy (so two devices never overwrite each other). Signed out, or on the GitHub Pages copy, which has no
    server, everything stays in this browser. */
 
-import {mergeEntry, applyCfgPatch, CFG_MAPS} from "./engine.js";
+import {mergeEntry, applyCfgPatch, CFG_MAPS, ENTRY_KEYS} from "./engine.js";
 
 const KEY_ACCT = "capsule.acct.v1", KEY_JOIN = "capsule.join";
 export const acct = {server: null, user: null, me: null, session: null, rev: 0, dirty: new Set(), cfgPatch: {}, briefDirty: false,
-  timer: null, pushing: false, again: false, status: "local", error: "", wired: false};
+  timer: null, due: 0, pushing: false, again: false, status: "local", error: "", wired: false,
+  // loud: a deliberate change is waiting (the header says "Syncing" if it takes a moment); quiet ones (a piece scrolled
+  // past) go in the background. bounce: how often each piece has been sent back this visit (see absorbEntries).
+  loud: false, bounce: new Map(), rounds: 0, showTimer: null};
 let host = null;
 
 /* ---------- small helpers ---------- */
@@ -180,51 +183,82 @@ function persist() {
   if (acct.user) store.set(KEY_ACCT, {user: acct.user, rev: acct.rev, dirty: [...acct.dirty], cfgPatch: acct.cfgPatch, briefDirty: acct.briefDirty});
   else store.del(KEY_ACCT);
 }
-function setStatus(s, err) { acct.status = s; acct.error = err || ""; if (host) host.onStatus(); }
+function setStatus(s, err) {
+  clearTimeout(acct.showTimer);
+  if (acct.status === s && acct.error === (err || "")) return;
+  acct.status = s; acct.error = err || "";
+  if (host) host.onStatus();
+}
+/* "Syncing" only shows for a deliberate change that takes more than a moment: background syncs stay out of sight. */
+function showSyncing() {
+  clearTimeout(acct.showTimer);
+  acct.showTimer = setTimeout(() => { if (acct.pushing && acct.status !== "syncing") { acct.status = "syncing"; acct.error = ""; if (host) host.onStatus(); } }, 700);
+}
 const pending = () => acct.dirty.size > 0 || Object.keys(acct.cfgPatch).length > 0 || acct.briefDirty;
 export const hasPending = pending;
 
+/* Sync at the earliest time anything asked for: a quiet change never pushes back a deliberate one that's due sooner. */
 function schedule(ms) {
+  const at = Date.now() + ms;
+  if (acct.timer && acct.due && acct.due <= at) return;
   clearTimeout(acct.timer);
-  acct.timer = setTimeout(() => sync(), ms);
+  acct.due = at;
+  acct.timer = setTimeout(() => { acct.timer = null; acct.due = 0; sync(); }, ms);
 }
-/* Pieces changed on this device. */
-export function markDirty(keys) {
+/* Pieces changed on this device. quiet: only seen or opened (batched, in the background). */
+export function markDirty(keys, quiet) {
   if (!acct.user) return;
-  for (const k of keys || []) acct.dirty.add(k);
+  for (const k of keys || []) { acct.dirty.add(k); if (!quiet) acct.bounce.delete(k); }
+  if (!quiet) acct.loud = true;
   persist();
-  schedule(1500);
+  schedule(quiet ? 8000 : 1500);
 }
 /* Settings changed on this device, as a patch (see cfgDiff in engine.js). */
 export function markCfg(patch) {
   if (!acct.user || !patch || !Object.keys(patch).length) return;
   Object.assign(acct.cfgPatch, patch);
+  acct.loud = true;
   persist();
   schedule(1200);
 }
 export function markBrief() {
   if (!acct.user) return;
   acct.briefDirty = true;
+  acct.loud = true;
   persist();
   schedule(1200);
 }
 
-/* The parts of an entry that matter when deciding whether two copies agree (not the snapshot or the timestamp). */
-const SIG_KEYS = ["s", "et", "more", "save", "pricey", "own", "bought", "why", "wins", "losses", "open", "view", "linger", "shownTotal", "shown", "sd", "cool", "lp"];
-const sig = e => e ? JSON.stringify(SIG_KEYS.map(k => e[k] === undefined ? null : e[k])) : "";
+/* The parts of an entry that matter when deciding whether two copies agree (not the snapshot or the timestamp): the
+   same list the server uses. LOUD: the parts you can see on a card (a tap), as against quiet signals. */
+const sig = e => e ? JSON.stringify(ENTRY_KEYS.map(k => e[k] === undefined ? null : e[k])) : "";
+const LOUD = ["s", "more", "save", "pricey", "own", "bought", "why"];
+const loudSig = e => e ? JSON.stringify(LOUD.map(k => e[k] === undefined ? null : e[k])) : "";
 const after = (t, than) => Date.parse(t || 0) > Date.parse(than || 0) ? t : new Date(Date.parse(than || 0) + 1).toISOString();
 
+/* Server copies in, merged with this device's. Returns whether anything changed, and whether any of it shows (a tap
+   made elsewhere) rather than only quiet signals, so the page redraws only when there's something to see. */
 function absorbEntries(entries) {
   const st = host.state();
-  let changed = false;
+  let changed = false, visible = false;
   for (const [k, e] of Object.entries(entries || {})) {
     const local = st.entries[k];
     const merged = mergeEntry(local, e);
-    // This device knows something the server's copy doesn't: push the merged copy, stamped later so it wins.
-    if (sig(merged) !== sig(e)) { merged.t = after(merged.t, e.t); acct.dirty.add(k); }
-    if (!local || sig(merged) !== sig(local) || merged.t !== local.t || (!local.f && merged.f)) { st.entries[k] = merged; changed = true; }
+    if (sig(merged) !== sig(e)) {
+      // This device knows something the server's copy doesn't: push the merged copy, stamped later so it wins. The merge
+      // is the same on both sides, so one push settles it; a piece that still comes back different twice is left as
+      // it is here rather than sent round again (a sync can never loop).
+      const n = (acct.bounce.get(k) || 0) + 1;
+      acct.bounce.set(k, n);
+      if (n <= 2) { merged.t = after(merged.t, e.t); acct.dirty.add(k); }
+    }
+    if (!local || sig(merged) !== sig(local) || merged.t !== local.t || (!local.f && merged.f)) {
+      if (!local ? LOUD.some(x => merged[x] !== undefined) : loudSig(merged) !== loudSig(local)) visible = true;
+      st.entries[k] = merged;
+      changed = true;
+    }
   }
-  return changed;
+  return {changed, visible};
 }
 /* The account's settings, with anything this device hasn't pushed yet laid on top. */
 function absorbCfg(cfg) {
@@ -236,12 +270,12 @@ function absorbCfg(cfg) {
   return true;
 }
 function absorb(res) {
-  let changed = absorbEntries(res.entries);
-  if (absorbCfg(res.cfg)) changed = true;
+  let {changed, visible} = absorbEntries(res.entries);
+  if (absorbCfg(res.cfg)) changed = visible = true;
   const st = host.state();
-  if (res.brief && !acct.briefDirty && JSON.stringify(res.brief) !== JSON.stringify(st.brief)) { st.brief = res.brief; changed = true; }
+  if (res.brief && !acct.briefDirty && JSON.stringify(res.brief) !== JSON.stringify(st.brief)) { st.brief = res.brief; changed = visible = true; }
   acct.rev = Math.max(acct.rev, res.rev || 0);
-  return changed;
+  return {changed, visible};
 }
 
 /* Push what changed here (in chunks the server accepts), pull what changed elsewhere. */
@@ -250,7 +284,9 @@ export async function sync() {
   if (acct.pushing) { acct.again = true; return; }
   acct.pushing = true;
   clearTimeout(acct.timer);
-  setStatus("syncing");
+  acct.timer = null; acct.due = 0;
+  if (acct.loud || acct.status !== "synced") showSyncing();
+  acct.loud = false;
   let more = false, retry = 0;
   try {
     const st = host.state();
@@ -266,9 +302,9 @@ export async function sync() {
     for (const k of sent) if (!st.entries[k] || st.entries[k].t === sentT[k]) acct.dirty.delete(k);
     for (const [p, v] of Object.entries(patch)) if (JSON.stringify(acct.cfgPatch[p]) === JSON.stringify(v)) delete acct.cfgPatch[p];
     if (briefSent !== null && JSON.stringify(st.brief) === briefSent) acct.briefDirty = false;
-    const changed = absorb(res);
+    const {changed, visible} = absorb(res);
     persist();
-    if (changed) host.onRemote();
+    if (changed) host.onRemote(visible);
     setStatus("synced");
     more = pending();
   } catch (e) {
@@ -277,13 +313,16 @@ export async function sync() {
   } finally {
     acct.pushing = false;
     if (acct.again) { acct.again = false; more = true; }
-    if (acct.user && more) schedule(300);
+    // More to send (a big first sync goes in batches): carry on, easing off if it keeps finding more.
+    acct.rounds = more ? acct.rounds + 1 : 0;
+    if (acct.user && more) schedule(Math.min(30000, 300 * Math.pow(2, Math.max(0, acct.rounds - 3))));
     else if (acct.user && retry && pending()) schedule(retry);
   }
 }
 
 function signedOut() {
   acct.user = null; acct.me = null; acct.session = null; acct.rev = 0; acct.dirty.clear(); acct.cfgPatch = {}; acct.briefDirty = false;
+  acct.loud = false; acct.bounce.clear(); acct.rounds = 0;
   persist();
 }
 

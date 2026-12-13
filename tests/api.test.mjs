@@ -117,6 +117,20 @@ const zz = r.data.entries["example.com/products/z"];
 ok(zz && zz.s === "nope" && zz.why && zz.why[0] === "colour" && zz.shownTotal === 4 && zz.open === 1, "a quiet update from another device can't undo it", zz);
 r = await phone.post("/api/state", {since: 0, entries: {"example.com/products/z": {t: new Date(Date.now() + 1000).toISOString(), et: new Date(Date.now() + 1000).toISOString()}}});
 ok(!r.data.entries["example.com/products/z"].s, "but a newer deliberate undo does", r.data.entries["example.com/products/z"]);
+// The Dec 2026 sync loop: the server had a piece seen this morning at £99.95; the phone tapped "too pricey" at £69.97 the
+// same day. The server kept its own price, the phone kept its own, and they passed it back and forth for ever.
+{
+  const K = "example.com/products/loop", seenAt = new Date(Date.now() - 7200000).toISOString(), tap = new Date(Date.now() - 60000).toISOString();
+  await phone.post("/api/state", {since: 0, entries: {[K]: {t: seenAt, sd: "2026-12-13", st: seenAt, shownTotal: 2, shown: 2, lp: 99.95}}});
+  const before = (await phone.get("/api/state?since=0")).data.rev;
+  r = await phone.post("/api/state", {since: before, entries: {[K]: {t: tap, et: tap, pricey: 1, sd: "2026-12-13", st: tap, shownTotal: 2, shown: 2, lp: 69.97, cool: "2027-01-12"}}});
+  const got = r.data.entries[K];
+  ok(got && got.lp === 69.97 && got.cool === "2027-01-12" && got.pricey === 1 && got.st === tap, "a same-day 'too pricey' keeps its price and rest on the server", got);
+  // The phone sends exactly what came back: nothing changes and no new revision (no ping-pong).
+  const rev2 = r.data.rev;
+  r = await phone.post("/api/state", {since: rev2, entries: {[K]: got}});
+  ok(r.data.rev === rev2 && !r.data.entries[K], "sending the agreed copy back changes nothing", {rev: r.data.rev, rev2, e: r.data.entries[K]});
+}
 r = await phone.post("/api/state", {since: 0, cfgPatch: {"closet.cab12cd": "chino|navy|Navy chinos", "closet.cbad999": "rocket|navy|x", "closet.cxyz123": "tee|neon|<b>tee</b>", "closet.c11aa22": "boot|brown|Docs <script>"}});
 ok(r.data.cfg.closet && r.data.cfg.closet.cab12cd === "chino|navy|Navy chinos" && !r.data.cfg.closet.cbad999 && !r.data.cfg.closet.cxyz123, "wardrobe items saved; unknown kinds and colours dropped", r.data.cfg.closet);
 ok(r.data.cfg.closet.c11aa22 === "boot|brown|Docs script", "names can't carry markup", r.data.cfg.closet.c11aa22);

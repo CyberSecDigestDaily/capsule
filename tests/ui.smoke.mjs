@@ -3,7 +3,8 @@
 // by code, the Train tab, the drawer, and no console errors or CSP violations. Screenshots go to $SHOTS (optional).
 import {createRequire} from "node:module";
 import {webcrypto as crypto} from "node:crypto";
-import {mkdirSync} from "node:fs";
+import {mkdirSync, readFileSync} from "node:fs";
+import {itemKey} from "../docs/engine.js";
 
 // Playwright is resolved the CommonJS way so a globally installed copy works too.
 const {chromium} = createRequire(import.meta.url)("playwright");
@@ -318,7 +319,7 @@ await shot(desk, "13-desk-outfits");
 await desk.click(".tabs [data-view=deals]");
 await desk.waitForTimeout(400);
 await shot(desk, "14-desk-deals");
-ok(await desk.locator("#dealSort option").count() === 7, "deals can be sorted seven ways");
+ok(await desk.locator("#dealSort option").count() === 9 && await desk.inputValue("#dealSort") === "value", "deals sort nine ways, best for you first");
 const dealCount = await desk.locator("#dealsGrid .card").count();
 if (dealCount >= 2) {
   await desk.selectOption("#dealSort", "low");
@@ -335,6 +336,41 @@ if (dealCount >= 2) {
   await desk.click(".tabs [data-view=deals]");
   ok(await desk.inputValue("#dealSort") === "disc", "the sort is remembered on this device");
 } else ok(true, "not enough deals in the data to check sorting");
+
+section("Sync settles: no ping-pong, no flicker (the Dec 2026 recording)");
+{
+  // Give the server and this browser two different copies of a piece seen the same day (another price, a rest): the
+  // old merge kept each side's own copy and synced back and forth for ever, redrawing the page every time.
+  const K = await desk.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("capsule.v5")).entries).find(k => !/~/.test(k)) || "example.com/products/sync-loop");
+  const day = new Date().toISOString().slice(0, 10), t0 = new Date(Date.now() - 3600e3).toISOString();
+  await desk.evaluate(async ([k, d, t]) => {
+    await fetch("/api/state", {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin",
+      body: JSON.stringify({since: 0, entries: {[k]: {t, sd: d, shownTotal: 1, shown: 1, lp: 199.99}}})});
+  }, [K, day, t0]);
+  // Edit this browser's copy from a page without the app on it (the app saves its own copy as it leaves).
+  await desk.goto(BASE + "/privacy.html");
+  await desk.evaluate(([k, d]) => {
+    const v = JSON.parse(localStorage.getItem("capsule.v5"));
+    const now = new Date().toISOString();
+    v.entries[k] = Object.assign({}, v.entries[k] || {}, {t: now, sd: d, st: now, shownTotal: 1, shown: 1, lp: 59.99, cool: "2099-01-01", pricey: 1, et: now});
+    localStorage.setItem("capsule.v5", JSON.stringify(v));
+    // As if "too pricey" had just been tapped here: the change is waiting to sync.
+    const a = JSON.parse(localStorage.getItem("capsule.acct.v1"));
+    a.dirty = [...new Set([...(a.dirty || []), k])];
+    localStorage.setItem("capsule.acct.v1", JSON.stringify(a));
+  }, [K, day]);
+  const posts = [], labels = new Set();
+  const onReq = r => { if (r.method() === "POST" && new URL(r.url()).pathname === "/api/state") posts.push(Date.now()); };
+  await desk.goto(BASE + "/#for-you");
+  await desk.waitForSelector("#fyGrid .card[data-key]");
+  desk.on("request", onReq);
+  for (let i = 0; i < 14; i++) { labels.add(String(await desk.locator("#whoText").textContent()).trim()); await desk.waitForTimeout(500); }
+  desk.off("request", onReq);
+  ok(posts.length <= 2, "two copies that disagree settle in a sync or two, then it goes quiet", posts.length);
+  ok(![...labels].some(l => /Syncing/.test(l)), "and the header doesn't flicker 'Syncing'", [...labels]);
+  const server = await desk.evaluate(k => fetch("/api/state?since=0").then(r => r.json()).then(j => j.entries[k]), K);
+  ok(server && server.lp === 59.99 && server.cool === "2099-01-01", "the newer 'too pricey' won on the server", server);
+}
 await desk.click("#who");
 await desk.waitForSelector("#pLearn .trait");
 await shot(desk, "15-desk-you");
@@ -468,7 +504,12 @@ ok(palKeys.some(k => houseKeys.has(k)), "the owner's house rules don't narrow a 
 ok(palKeys.every(k => !/^fixture\.example/.test(k)), "a menswear shopper doesn't get the womenswear pool");
 ok(await pal.locator("#updaterLink:not([hidden])").count() === 0, "no updater link for members");
 // A piece that's also one of Claude's picks for the owner: a member sees the shop's version, never the owner's notes.
-await pal.goto(BASE + "/#item=" + encodeURIComponent("passenger-clothing.com/products/headland-ls-slub-henley-dusty-olive"));
+// (Today's data decides which piece: a current pick that's also in the pool, else any pool piece.)
+const poolNow = JSON.parse(readFileSync(new URL("../docs/pool.json", import.meta.url), "utf8"));
+const findsNow = JSON.parse(readFileSync(new URL("../docs/finds.json", import.meta.url), "utf8"));
+const inPool = new Set(poolNow.items.filter(x => (x.zs || ["M"]).includes("M") || !x.zs).map(x => x.k));
+const pickKey = (findsNow.picks || []).map(p => itemKey(p.url, p.variant)).find(k => inPool.has(k)) || poolNow.items.find(x => inPool.has(x.k)).k;
+await pal.goto(BASE + "/#item=" + encodeURIComponent(pickKey));
 await pal.waitForSelector("#drawer:not(.closed) #dTitle");
 ok(!/Why Claude picked it|wardrobe/i.test(await pal.locator("#dBody").textContent()), "no owner's notes in a member's drawer");
 await pal.goBack().catch(() => {});

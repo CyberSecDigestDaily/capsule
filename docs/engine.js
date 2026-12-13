@@ -70,7 +70,9 @@ export const TEXTURES = {
   textured: ["textured", "boucle", "bouclé", "seed stitch", "moss stitch", "pique", "piqué"],
   stripe: ["breton", "stripe", "striped", "stripes", "stripy"], pinstripe: ["pinstripe", "pin stripe"],
   check: ["check", "checked", "plaid", "tartan", "gingham", "houndstooth", "buffalo"], camo: ["camo", "camouflage"],
-  fairisle: ["fair isle", "fairisle", "nordic", "jacquard", "intarsia"], graphic: ["graphic", "print", "printed", "slogan", "screen print", "all-over print"],
+  fairisle: ["fair isle", "fairisle", "nordic", "jacquard", "intarsia"],
+  graphic: ["graphic", "print", "printed", "slogan", "screen print", "all-over print", "artwork", "motif", "motifs", "illustrated", "illustration",
+    "applique", "appliqué", "souvenir", "back print", "chest print", "front print", "photo print", "placement print"],
   floral: ["floral", "florals", "flower", "flowers", "ditsy", "rose print", "botanical", "rosebud"], animal: ["leopard", "zebra", "snake print", "snakeskin", "cow print", "animal print", "tiger print"],
   polka: ["polka dot", "polka-dot", "polka"], paisley: ["paisley"], lace: ["lace", "broderie", "pointelle", "crochet"],
   mesh: ["mesh", "sheer", "fishnet", "organza", "tulle", "chiffon"], sequin: ["sequin", "sequins", "sequinned", "sequined", "beaded", "embellished", "rhinestone", "diamante", "glitter", "metallic", "shimmer"]
@@ -94,14 +96,21 @@ export const DETAILS = {
   pfcfree: ["pfc free", "pfc-free", "pfas free", "pfas-free", "fluorocarbon free", "fluorocarbon-free", "pfc0", "c0 dwr"],
   silver: ["silver ion", "polygiene", "anti-odour", "anti odour", "antimicrobial", "anti-microbial", "silver thread"],
   organic: ["organic", "gots", "oeko-tex", "oeko tex", "oekotex", "bluesign"], recycled: ["recycled"],
-  logo: ["logo", "badge", "patch", "embroidered", "embroidery", "branded", "monogram"],
+  // A plain "patch" is often a patch pocket or the leather patch on jeans: only patches that are a badge count.
+  logo: ["logo", "badge", "logo patch", "patch logo", "woven patch", "embroidered patch", "embroidered", "embroidery", "branded", "monogram",
+    "script", "crest", "emblem", "wordmark", "insignia"],
+  // A small or tonal mark the shop's description mentions (the price checker writes it as "subtle-branding").
+  smalllogo: ["subtle-branding", "subtle branding"],
   madeuk: ["made in england", "made in britain", "made in the uk", "made in scotland", "made in wales", "made in portugal", "made in italy", "made in japan"],
   pockets: ["cargo", "patch pocket", "chest pocket", "utility"],
   mini: ["mini"], midi: ["midi"], maxi: ["maxi"], cutout: ["cut out", "cut-out", "cutout", "keyhole"], backless: ["backless", "open back", "open-back", "low back", "low-back", "cowl back"],
   corset: ["corset", "corseted", "corsetry", "bustier", "boned"], ruffle: ["ruffle", "ruffled", "frill", "frilled", "frills", "tiered"],
   puff: ["puff sleeve", "puff-sleeve", "balloon sleeve", "puffed sleeve"], strappy: ["strappy", "spaghetti strap", "halter", "halterneck", "tie strap", "cami"],
   studs: ["studded", "studs", "spiked", "spikes", "grommet", "eyelet", "buckle", "buckles", "chain", "chains", "o-ring", "hardware"],
-  platform: ["platform", "flatform", "chunky sole"], heel: ["heel", "heels", "heeled", "stiletto"]
+  platform: ["platform", "flatform", "chunky sole"], heel: ["heel", "heels", "heeled", "stiletto"],
+  // Kit made for training (the gym occasion wants it).
+  performance: ["running", "trail running", "training", "gym", "workout", "performance", "dri-fit", "dri fit", "quick dry", "quick-dry",
+    "moisture wicking", "sweat wicking", "wicking", "technical tee", "run tee", "running tee", "running shorts", "training shorts"]
 };
 // Footwear silhouettes: the classics the brief names, and the chunky or trend shapes it rules out (trainers only).
 const CLASSIC_SHOES = ["samba", "gazelle", "spezial", "campus", "janoski", "era", "authentic", "blazer", "air max 90", "air max 1", "990", "991",
@@ -384,7 +393,9 @@ export function normItem(raw, kind) {
       // Every size in stock for this colour (newer data); older data only says it's in Don's size.
       sizes: Array.isArray(r.zs) ? r.zs.map(String).filter(z => SIZE_TOKEN.test(z)).slice(0, 40) : null,
       // Department (menswear unless the shop said womenswear or unisex), and the owner's house flags (his view only).
-      dept: r.g === "w" || r.g === "u" ? r.g : "m", house: Array.isArray(r.h) ? r.h.map(String).filter(h => HOUSE.has(h)) : []};
+      dept: r.g === "w" || r.g === "u" ? r.g : "m", house: Array.isArray(r.h) ? r.h.map(String).filter(h => HOUSE.has(h)) : [],
+      // Price watch: the lowest and highest prices seen (only when they differ from today's) since ps.
+      lo: N(r.lo), hi: N(r.hi), ps: /^\d{4}-\d{2}-\d{2}$/.test(String(r.ps || "")) ? r.ps : null};
   } else if (kind === "watch") {
     it = {kind, id: r.id, url: r.url, brand: r.brand, name: r.name, store: r.store, category: r.category, role: r.role,
       price: r.price ?? r.last_price ?? r.last_seen_price ?? null, was: r.was || null, disc: r.discount_pct || 0, image: r.image,
@@ -417,6 +428,20 @@ export function normItem(raw, kind) {
   it.pid = pidOf(it.url);
   it.img = imgOf(it.image);
   return it;
+}
+
+/* What the price watch says about a piece's price today: a drop we saw happen, the lowest in the time we've watched, a
+   price that was lower recently, or a "sale" price that hasn't moved. today: 'YYYY-MM-DD'. */
+export function priceFacts(it, today) {
+  const out = {drop: 0, lowest: false, higher: 0, flat: false, days: 0};
+  if (!it || it.price == null) return out;
+  const days = it.ps && today ? daysBetween(it.ps, today) : 0;
+  out.days = Math.max(0, days);
+  if (it.hi != null && it.hi > it.price) out.drop = Math.round((it.hi - it.price) * 100) / 100;
+  if (it.lo != null && it.lo < it.price) out.higher = Math.round((it.price - it.lo) * 100) / 100;
+  else if (out.days >= 14) out.lowest = true;
+  if ((it.disc || 0) >= 10 && !out.drop && out.days >= 21) out.flat = true;
+  return out;
 }
 
 /* ------------------------------------------------------------------ sizes */
@@ -537,8 +562,22 @@ export function traitsOf(it) {
   }
   for (const [style, brands] of Object.entries(STYLE_BRANDS)) if (brands.some(x => brand.startsWith(x))) out.add("st:" + style);
   if (foot) {
-    if (CLASSIC_SHOES.some(w => rx(w).test(name))) out.add("det:classic");
-    else if (it.role === "trainer" && CHUNKY_SHOES.some(w => rx(w).test(name))) out.add("det:chunky");
+    // Model numbers come with letters stuck on ("M1906NK", "U9060", "ML574EVG"): read the number on its own.
+    const model = name.replace(/([a-z])(\d)/g, "$1 $2").replace(/(\d)([a-z])/g, "$1 $2");
+    if (CLASSIC_SHOES.some(w => rx(w).test(model))) out.add("det:classic");
+    else if (it.role === "trainer" && CHUNKY_SHOES.some(w => rx(w).test(model))) out.add("det:chunky");
+  }
+  // A logo the title names is the point of the piece ("P-6 Logo Hoodie", "Box Logo Tee"): that's a graphic, unless the
+  // title says it's small. Trucker, mesh and snapback caps carry a badge on the front.
+  if (/(?<![a-z])logo(?![a-z])/.test(name) && !NEGATION.test(name.slice(0, name.search(/(?<![a-z])logo(?![a-z])/))) &&
+    !/\b(?:small|tiny|mini|micro|subtle|tonal|discreet)[\s-]+(?:\w+[\s-]+)?logo\b/.test(name)) { out.add("det:logo"); if (!foot) out.add("x:graphic"); }
+  if (it.role === "cap" && /\b(?:trucker|mesh|snapback)\b/.test(name)) out.add("det:logo");
+  // A tee, sweat, hoodie or cap named after nothing but the brand ("Passenger T-Shirt, Blue Steel") is the brand's logo piece.
+  if (["tee", "sweat", "hoodie", "cap", "beanie"].includes(it.role) && brand) {
+    const core = name.replace(/,.*$/, "").replace(/\b(?:t[\s-]?shirts?|tees?|sweat(?:shirt)?s?|hoodies?|hooded|caps?|beanies?|crew(?:neck)?|men'?s|s\/s|l\/s|short sleeve|long sleeve|classic|essential|logo)\b/g, " ")
+      .replace(/\s+/g, " ").trim();
+    const b0 = brand.replace(/\s*(?:clothing|co\.?|ltd|apparel|uk)$/, "").trim();
+    if (core && (core === b0 || b0.startsWith(core + " ") || core === b0.split(" ")[0])) out.add("det:logo");
   }
   // Collaborations ("adidas x Brain Dead", "X Wales Bonner"): the brief says no collabs.
   if (/(?:^|\s)x\s+[a-z0-9]/i.test(it.name || "") && !/\b\d+\s*x\s*\d+/.test(it.name || "")) out.add("det:collab");
@@ -594,8 +633,11 @@ export function priorOf(brief) {
   for (const s of b.styles || []) for (const st of s === "heritage" ? ["heritage", "outdoor"] : [s]) prior["st:" + st] = (prior["st:" + st] || 0) + 0.5;
   for (const br of b.brands_love || []) prior["b:" + brandSlug(br)] = 0.8;
   for (const br of b.brands_never || []) rule("b:" + brandSlug(br), "brand");
-  if (b.logos === "none") soft["det:logo"] = -1.2; else if (b.logos === "tiny") soft["det:logo"] = -0.6;
-  else if (b.logos === "love") prior["det:logo"] = 0.3; else soft["det:logo"] = -0.15;
+  // The owner's brief (no logos, texture over branding) counts as "none" unless it says otherwise.
+  const logos = b.logos === "small-label" ? "tiny" : b.logos || (legacy ? "none" : "");
+  if (logos === "none") soft["det:logo"] = -1.2; else if (logos === "tiny") soft["det:logo"] = -0.6;
+  else if (logos === "love") prior["det:logo"] = 0.3; else soft["det:logo"] = -0.15;
+  if (logos === "none") soft["det:smalllogo"] = -0.5; else if (logos === "love") prior["det:smalllogo"] = 0.1;
   // Cut: the brief's hard nos (the owner's brief: none of boxy, oversized, drop shoulder, skinny or cropped), then leanings.
   const cutsNo = Array.isArray(b.cuts_no) ? b.cuts_no : legacy ? ["boxy", "oversized", "drop", "skinny", "cropped"] : [];
   for (const k of cutsNo) if (["boxy", "oversized", "drop", "skinny", "cropped", "wide", "bodycon", "lowrise", "flared"].includes(k)) hard["fit:" + k] = "cut";
@@ -898,6 +940,13 @@ export function score(m, it, ctx) {
   // Shoes: the classic silhouettes lead, chunky or trend shapes sink (unless you've taught it otherwise).
   if (it.traits.includes("det:classic")) { const v = 0.5 * Math.sign(affinity(m, "det:classic") || 1); s += v; adj.push(["classic", v]); }
   if (it.traits.includes("det:chunky") && affinity(m, "det:chunky") < 0) { s -= 0.9; adj.push(["chunky", -0.9]); }
+  // Logos you said no to sink properly (one trait among a dozen would barely move the average).
+  if (it.traits.includes("det:logo")) { const a = affinity(m, "det:logo"); if (a <= -0.5) { const v = Math.max(-1.2, a * 0.8); s += v; adj.push(["logo", v]); } }
+  const cap = capFor(it, m.caps);
+  if (it.price != null && cap && it.price > cap) { const o = -Math.min(3, (it.price / cap - 1) * 3); s += o; adj.push(["over", o]); }
+  // That's the match: how well the piece suits you. What follows only decides where it sits today (a deal, a gap in your
+  // outfits, a new arrival), so a discount never inflates the match %.
+  const taste = s;
   // Out-of-season summer pieces only show when reduced, and then below the in-season ones.
   if (it.traits.includes("sea:summer") && outOfSummer(m)) { s -= 0.9; adj.push(["season", -0.9]); }
   // Outfit gaps and how many you already own of this kind.
@@ -907,10 +956,8 @@ export function score(m, it, ctx) {
     const up = (it.disc || 0) >= 25 ? -0.5 : -1.6;
     s += up; adj.push(["enough", up]);
   }
-  // Deals are boosted; pieces over your ceiling sink.
-  if (it.disc) { const d = 0.6 * Math.min(it.disc, 50) / 50; s += d; adj.push(["deal", d]); }
-  const cap = capFor(it, m.caps);
-  if (it.price != null && cap && it.price > cap) { const o = -Math.min(3, (it.price / cap - 1) * 3); s += o; adj.push(["over", o]); }
+  // Deals are boosted a little (they have their own tab): never enough to lift a weak match over a strong one.
+  if (it.disc) { const d = 0.4 * Math.min(it.disc, 50) / 50; s += d; adj.push(["deal", d]); }
   if (it.firstSeen && c.today && daysBetween(it.firstSeen, c.today) <= 2) { s += 0.3; adj.push(["new", 0.3]); }
   if (c.picks && c.picks.has(it.key)) { s += 0.6; adj.push(["pick", 0.6]); }
   if (it.signal === "BUY") { s += 0.4; adj.push(["buy", 0.4]); }
@@ -919,7 +966,7 @@ export function score(m, it, ctx) {
   // Evidence: how much the model actually knows about this piece's traits (for wildcards and the train deck).
   let known = 0, total = 0;
   for (const t of it.traits) { const g = G[groupOf(t)] ?? 0.3; total += g; known += g * Math.min(1, (m.n[t] || 0) / 3); }
-  return {s, pct: pctOf(s), parts: parts.sort((a, b) => b[1] - a[1]), adj, certainty: total ? known / total : 0};
+  return {s, taste, pct: pctOf(taste), parts: parts.sort((a, b) => b[1] - a[1]), adj, certainty: total ? known / total : 0};
 }
 export function targetFor(m, role) {
   const k = {tee: "tees", knit: "knits", cardigan: "knits", sweat: "sweats", hoodie: "sweats", fleece: "sweats", overshirt: "overshirts",
@@ -949,7 +996,7 @@ const NICE = {
   "st:90s": "90s sportswear", "st:scandi": "Scandi minimal", "sea:winter": "Winter-ready", "sea:summer": "Summer piece",
   "det:hood": "Hooded", "det:zip": "Zip neck", "det:crew": "Crew neck", "det:vneck": "V-neck", "det:mock": "High neck", "det:lined": "Lined",
   "det:waterproof": "Waterproofed", "det:pfcfree": "PFC-free finish", "det:silver": "Anti-odour treatment", "det:organic": "Organic or certified",
-  "det:recycled": "Recycled", "det:logo": "Logo detail", "det:madeuk": "Made in UK or Europe", "det:pockets": "Utility pockets",
+  "det:recycled": "Recycled", "det:logo": "Logo detail", "det:smalllogo": "Small logo", "det:madeuk": "Made in UK or Europe", "det:pockets": "Utility pockets",
   "p:low": "Easy price", "p:mid": "Mid price", "p:upper": "Near your ceiling", "p:over": "Over your ceiling",
   "d:10": "On sale", "d:25": "25%+ off", "d:40": "40%+ off", "r:tee": "Tees", "r:knit": "Knitwear", "r:sweat": "Sweats", "r:hoodie": "Hoodies",
   "r:jogger": "Joggers", "r:chino": "Chinos", "r:trouser": "Trousers", "r:trainer": "Trainers", "r:boot": "Boots", "r:clog": "Clogs and slippers",
@@ -1292,19 +1339,33 @@ export function applyCfgPatch(c, p) {
 /* ------------------------------------------------------------------ reactions */
 const EXPLICIT = ["s", "more", "save", "pricey", "own", "bought", "why"];
 const COUNTERS = ["wins", "losses", "open", "view", "shownTotal"];
-/* Merge two copies of one entry (this device's and the server's): the reaction from whichever was set later
-   (et = when it was set), counters as the larger of the two, the latest shown-state, the newest snapshot. */
+// The "shown" state travels as one group: the day it was last on screen (sd), when the group last changed (st), the
+// quiet showings since it last rested (shown), the day it rests until (cool) and the price it was seen at (lp).
+const SHOWN = ["sd", "st", "shown", "cool", "lp"];
+export const ENTRY_KEYS = ["s", "et", "more", "save", "pricey", "own", "bought", "why", "wins", "losses", "open", "view", "linger",
+  "shownTotal", "shown", "sd", "st", "cool", "lp"];
+const msOf = t => (t ? Date.parse(t) || 0 : 0);
+const canonOf = (e, keys) => JSON.stringify(keys.map(k => (e[k] === undefined ? null : e[k])));
+/* Of two copies, the one written later; on a tie, a fixed order of their contents. Every device and the server make the
+   same choice whichever copy they hold, so the copies always settle on one answer instead of passing it back and forth. */
+function laterOf(a, b, keys) {
+  const ta = msOf(a.t), tb = msOf(b.t);
+  if (ta !== tb) return tb > ta ? b : a;
+  return canonOf(b, keys) > canonOf(a, keys) ? b : a;
+}
+/* Merge two copies of one entry (this device's and the server's). Commutative and idempotent: merge(a, b) equals
+   merge(b, a), and merging a copy into itself changes nothing.
+   Taps: the most recent deliberate tap (et), and for older data without one, a copy with taps over one without.
+   Counters: the larger of the two. Shown state: the later day, then the later change. Snapshot: the newer copy's. */
 export function mergeEntry(a, b) {
   if (!a) return b;
   if (!b) return a;
-  const ea = a.et ? Date.parse(a.et) || 0 : 0, eb = b.et ? Date.parse(b.et) || 0 : 0;
+  const ea = msOf(a.et), eb = msOf(b.et);
   let src;
-  if (ea || eb) src = eb > ea ? b : a;
+  if (ea !== eb) src = eb > ea ? b : a;
   else {
-    // Neither copy says when its tap was made (older data): a copy with no taps at all never wipes one that has them;
-    // otherwise the newer copy wins.
     const xa = EXPLICIT.some(k => a[k] !== undefined), xb = EXPLICIT.some(k => b[k] !== undefined);
-    src = xa && !xb ? a : xb && !xa ? b : (Date.parse(b.t || 0) > Date.parse(a.t || 0) ? b : a);
+    src = !ea && xa !== xb ? (xa ? a : b) : laterOf(a, b, EXPLICIT.concat("et"));
   }
   const out = {};
   for (const k of EXPLICIT) if (src[k] !== undefined) out[k] = src[k];
@@ -1312,11 +1373,18 @@ export function mergeEntry(a, b) {
   for (const k of COUNTERS) { const v = Math.max(a[k] || 0, b[k] || 0); if (v) out[k] = v; }
   if (a.linger || b.linger) out.linger = 1;
   const sa = a.sd || "", sb = b.sd || "";
-  const sh = sb > sa ? b : a;
-  for (const k of ["sd", "shown", "cool", "lp"]) if (sh[k] !== undefined) out[k] = sh[k];
-  out.f = (Date.parse(b.t || 0) > Date.parse(a.t || 0) ? b.f || a.f : a.f || b.f);
-  if (!out.f) delete out.f;
-  out.t = Date.parse(b.t || 0) > Date.parse(a.t || 0) ? b.t : a.t;
+  let sh;
+  if (sa !== sb) sh = sb > sa ? b : a;
+  else if (msOf(a.st) !== msOf(b.st)) sh = msOf(b.st) > msOf(a.st) ? b : a;
+  else sh = laterOf(a, b, SHOWN);
+  for (const k of SHOWN) if (sh[k] !== undefined) out[k] = sh[k];
+  if (a.f || b.f) {
+    const ta = msOf(a.t), tb = msOf(b.t);
+    out.f = !a.f ? b.f : !b.f ? a.f : ta !== tb ? (tb > ta ? b.f : a.f) : (JSON.stringify(b.f) > JSON.stringify(a.f) ? b.f : a.f);
+  }
+  const ta = msOf(a.t), tb = msOf(b.t);
+  out.t = ta !== tb ? (tb > ta ? b.t : a.t) : (String(b.t || "") > String(a.t || "") ? b.t : a.t);
+  if (!out.t) delete out.t;
   return out;
 }
 

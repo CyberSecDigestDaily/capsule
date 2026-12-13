@@ -839,6 +839,30 @@ KEEP_DESC = ["regular fit", "relaxed fit", "slim fit", "classic fit", "straight 
              "fluorocarbon free", "made in england", "made in portugal", "made in scotland", "made in britain", "made in italy",
              "made in japan", "lined", "waterproof", "gore-tex", "lambswool", "merino", "cashmere", "fleece", "linen", "canvas", "twill",
              "ripstop", "moleskin", "selvedge", "loopback", "heavyweight", "midweight", "silver ion", "polygiene", "anti-odour"]
+# Logos and graphics the description owns up to ("embroidered logo on the chest", "back print"), so the site can sink them
+# for people who don't want branding. A claim that's negated ("no logos", "logo-free", "without branding") doesn't count,
+# and a printed or woven label is just a label.
+MARK_WORDS = [("logo", r"logos?"), ("graphic", r"graphics?|artwork|motifs?|illustrat(?:ed|ion)|slogan|screen[ -]?print(?:ed)?|"
+              r"(?:back|chest|front|placement|all[ -]?over|photo) print|printed (?:graphic|design|artwork)"),
+              ("embroidered", r"embroider(?:ed|y)(?! (?:label|tab))"), ("badge", r"badges?|woven patch|embroidered patch|logo patch|patch logo")]
+MARK_NEG = re.compile(r"(?:\b(?:no|not|non|without|zero|never|free of|minus|rather than|instead of|minimal|nothing|less|zero)\b[^.;:!?]{0,24}|\bnon-)$")
+SMALL_MARK = re.compile(r"\b(?:small|tiny|mini|micro|subtle|tonal|discreet|understated)\b[^.;:!?]{0,14}$")
+
+
+def marks_in(desc):
+    """Words for the logos and graphics a description admits to: 'logo', 'subtle-branding' (a small one), 'graphic',
+    'embroidered', 'badge'."""
+    out = []
+    for word, pat in MARK_WORDS:
+        for m in re.finditer(r"(?<![a-z])(?:" + pat + r")(?![a-z])", desc):
+            before, after = desc[max(0, m.start() - 34):m.start()], desc[m.end():m.end() + 10]
+            if MARK_NEG.search(before) or re.match(r"[\s-]?free\b", after) or re.match(r"\s*(?:label|tab|care)", after):
+                continue
+            out.append("subtle-branding" if word in ("logo", "embroidered", "badge") and SMALL_MARK.search(before) else word)
+            break
+    return list(dict.fromkeys(out))
+
+
 _meta_cache = {}
 _page_cache = {}
 
@@ -1017,11 +1041,19 @@ def run_pool(cfg, prev_pools, vetoed_urls):
     low = lambda xs: [x.lower() for x in xs or []]
     caps, factor = pc.get("caps", {}), float(pc.get("premium_factor", 1.6))
     allow, deny, junk = low(pc.get("brands")), low(pc.get("exclude_brands")), low(pc.get("junk"))
-    seen_first = {}
+    seen_first, seen_price = {}, {}
     for prev in prev_pools:
         for it in prev.get("items", []):
             if it.get("k") and it.get("f"):
                 seen_first.setdefault(it["k"], it["f"])
+            # Price watch: the lowest and highest price seen since we started watching (ps), so the site can tell a real
+            # drop from a sale price that never moves.
+            k, p = it.get("k"), it.get("p")
+            if k and isinstance(p, (int, float)) and p > 0:
+                lo, hi = it.get("lo") or p, it.get("hi") or p
+                old = seen_price.get(k)
+                seen_price[k] = {"lo": min(lo, old["lo"]) if old else lo, "hi": max(hi, old["hi"]) if old else hi,
+                                 "ps": min(filter(None, [it.get("ps") or TODAY, old and old["ps"]]))}
     errors, out = [], {}
     for src in pc["sources"]:
         store, label = src["store"], src.get("label") or src["store"]
@@ -1046,6 +1078,12 @@ def run_pool(cfg, prev_pools, vetoed_urls):
                         # make everything look "new in" at once.
                         pub = rec.pop("pub", "") or ""
                         rec["f"] = seen_first.get(rec["k"]) or (pub if re.fullmatch(r"\d{4}-\d{2}-\d{2}", pub) and pub < TODAY else TODAY)
+                        sp = seen_price.get(rec["k"])
+                        rec["ps"] = sp["ps"] if sp else TODAY
+                        if sp and sp["lo"] < rec["p"] - 0.005:
+                            rec["lo"] = round(sp["lo"], 2)
+                        if sp and sp["hi"] > rec["p"] + 0.005:
+                            rec["hi"] = round(sp["hi"], 2)
                         old = out.get(rec["k"])
                         if old and old["g"] != rec["g"]:
                             rec["g"] = old["g"] = "u"  # on a men's and a women's rail: it's for everyone
@@ -1145,7 +1183,9 @@ def pool_records(p, src, store, label, kind, g0, only, caps, factor, allow, deny
     # Shop tags are full of internal codes (BFCMPHASE1, YBlocklist, AFFORD...): keep only plain words.
     clean_tags = [t for t in tags if re.fullmatch(r"[A-Za-z][a-z]+(?:[ -][A-Za-z]?[a-z]+){0,3}", t or "")
                   and not re.search(r"sale|new|gender|size|filter|hidden|exclude|outlet|blocklist|stock|discount|offer|men|women|clothing|apparel|picks?|latest|drop|archive|gift", t, re.I)][:10]
-    text = " ".join(dict.fromkeys([ptype] + clean_tags + keep_desc + comp))[:300]
+    marks = marks_in(desc)
+    # Marks go first so the 300-character cap never cuts them off.
+    text = " ".join(dict.fromkeys(marks + [ptype] + clean_tags + keep_desc + comp))[:300]
     ci = colour_option_index(p)
     variants = p.get("variants") or []
     groups = {}

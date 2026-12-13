@@ -54,7 +54,7 @@ export function cleanEntry(e, serverNowMs) {
   const out = {t, et: isoOk(e.et) ? e.et : undefined, s: STATES.has(e.s) ? e.s : undefined, more: flag(e.more), save: flag(e.save), pricey: flag(e.pricey), own: flag(e.own),
     bought: flag(e.bought), why: Array.isArray(e.why) ? [...new Set(e.why.filter(r => REASONS.has(r)))].slice(0, 6) : undefined,
     wins: int(e.wins, 0, 99), losses: int(e.losses, 0, 99), open: int(e.open, 0, 999), view: int(e.view, 0, 999), linger: flag(e.linger),
-    shownTotal: int(e.shownTotal, 0, 9999), shown: int(e.shown, 0, 99), sd: day(e.sd), cool: day(e.cool), lp: num(e.lp, 0, 100000),
+    shownTotal: int(e.shownTotal, 0, 9999), shown: int(e.shown, 0, 99), sd: day(e.sd), st: isoOk(e.st) ? e.st : undefined, cool: day(e.cool), lp: num(e.lp, 0, 100000),
     f: cleanSnap(e.f)};
   if (out.why && !out.why.length) delete out.why;
   for (const k of Object.keys(out)) if (out[k] === undefined) delete out[k];

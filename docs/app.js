@@ -96,7 +96,8 @@ const defaultCfg = () => ({counts: {}, caps: {}, pins: {}, owned: {}, profile: {
 const KEY_DEVICE = "capsule.v5.device";
 const device = store.get(KEY_DEVICE, null) || {lastVisit: null, migrated: 0};
 const saveDevice = () => store.set(KEY_DEVICE, device);
-S.deals = {sort: device.dealSort || "match", cat: device.dealCat || "all"};
+// "Best for you" became the default deals sort in v8; a device still on the old default moves with it.
+S.deals = {sort: device.dealSort && device.dealSort !== "match" ? device.dealSort : "value", cat: device.dealCat || "all"};
 S.reactTab = device.reactTab || "love";
 S.savedTab = device.savedTab || "love";
 S.pkWhere = device.pkWhere || "manager";
@@ -143,6 +144,7 @@ function tidy(e) {
   if (Array.isArray(e.why)) { const w = [...new Set(e.why.filter(r => REASON_OK.has(r)))].slice(0, 6); if (w.length) out.why = w; }
   for (const [k, hi] of [["wins", 99], ["losses", 99], ["open", 999], ["view", 999], ["shownTotal", 9999], ["shown", 99]]) { const v = clampInt(e[k], hi); if (v) out[k] = v; }
   for (const k of ["sd", "cool"]) if (/^\d{4}-\d{2}-\d{2}$/.test(e[k] || "")) out[k] = e[k];
+  if (typeof e.st === "string" && !isNaN(Date.parse(e.st))) out.st = e.st;
   if (e.lp != null && isFinite(e.lp) && e.lp >= 0) out.lp = round2(e.lp);
   if (e.f && e.f.tr && e.f.tr.length) out.f = e.f;
   return out;
@@ -160,7 +162,7 @@ function touch(it, fn, o = {}) {
   if (!o.quiet) { bump(); S.taps++; }
   else if (o.snap) bump();
   saveLocal();
-  A.markDirty([k]);
+  A.markDirty([k], !!o.quiet && !o.explicit);
   return before;
 }
 /* Put back the explicit part of an entry as it was (undo). */
@@ -198,7 +200,7 @@ const PIN_FOR = {
   brand: it => it.traits.find(t => t.startsWith("b:")),
   fabric: it => it.traits.find(t => t.startsWith("f:")),
   fit: it => it.traits.find(t => /^fit:(relaxed|wide|boxy|oversized|slim|cropped|drop|skinny|longline)$/.test(t)),
-  logo: it => it.traits.includes("det:logo") ? "det:logo" : null,
+  logo: it => it.traits.includes("det:logo") ? "det:logo" : it.traits.includes("det:smalllogo") ? "det:smalllogo" : null,
   dressy: it => it.traits.find(t => t === "st:smart"),
   young: it => it.traits.find(t => /^st:(skate|90s)$/.test(t))
 };
@@ -237,6 +239,8 @@ function toggleFlag(it, f) {
   const before = touch(it, e => {
     on = !e[f];
     if (on) e[f] = 1; else delete e[f];
+    // Too pricey rests it until the price drops; the shown state changes with it (and says when, for the merge).
+    if (f === "pricey") { e.sd = localDay(); e.st = new Date().toISOString(); }
     if (f === "pricey" && on) { e.lp = it.price; e.cool = addDays(localDay(), 30); }
     if (f === "pricey" && !on) delete e.cool;
   }, {explicit: true});
@@ -262,6 +266,7 @@ function noteShown(it) {
   if (S.brief && S.brief.implicit === false) return;
   touch(it, e => {
     e.sd = day;
+    e.st = new Date().toISOString();
     e.shownTotal = (e.shownTotal || 0) + 1;
     if (it.price != null) e.lp = it.price;
     if (!E.reacted(e)) {
@@ -719,6 +724,7 @@ function renderForYou(reset) {
   $("fyFilters").innerHTML = filtersNow().filter(([k]) => k === "all" || counts[k] || k === f)
     .map(([k, l]) => `<button class="chip" data-fy="${k}" aria-pressed="${f === k}">${esc(l)}<span class="n">${counts[k] || 0}</span></button>`).join("");
   renderWelcome();
+  renderDay(f === "all" && !browsing);
   const exclude = new Set();
   // This week's edit (Claude's picks for the owner).
   const picks = own && f === "all" && !browsing ? S.picks.filter(p => !E.hiddenWhy(model(), p) && p.inStock !== false && E.sizeOk(p, mySizes())) : [];
@@ -782,6 +788,38 @@ function moreForYou() {
   $("fyGrid").insertAdjacentHTML("beforeend", next.map(x => cardHTML(Object.assign({}, x, {wildcard: x.wildcard && !browsing}))).join(""));
   $("fyMore").hidden = rows.filter(x => !S.fy.keys.includes(x.it.key) && !exclude.has(x.it.key)).length === 0;
   observe($("fyGrid"));
+}
+/* Your day, in three tiles at the top of For you: what to wear, the one buy that does most, and what's got cheaper. */
+function renderDay(on) {
+  const box = $("dayBlock");
+  const L = on && S.brief ? looks() : null;
+  const today = L ? O.todayLook(L.list, Date.now()) : null;
+  const next = L ? L.next.find(n => n.c.it) : null;
+  // Pieces you've shown an interest in (loved, liked, saved, more like this) that cost less than when you saw them.
+  const drops = on ? ranked().all.filter(x => { const e = ent(x.it.key) || {}; return (e.s === "love" || e.s === "like" || e.save || e.more) && seenDrop(x.it) >= 1; })
+    .sort((a, b) => seenDrop(b.it) - seenDrop(a.it)) : [];
+  const tiles = [];
+  if (today) {
+    const l = today.look, own = l.mode === "own";
+    const pics = l.pieces.filter(p => p.c.image).slice(0, 3);
+    tiles.push(`<a class="dtile" href="#outfits" data-go="outfits"><p class="dk">${own ? "Wear today" : "Look of the day"} · ${esc(today.occasion.name)}</p>
+      <div class="dpics">${pics.map(p => `<span class="tile">${tile({image: p.c.image, brand: p.c.brand, name: p.c.name}, 300, "90px")}</span>`).join("")}</div>
+      <p class="dv">${esc(l.notes[0] || (own ? "All yours already" : `${gbp(Math.round(l.toBuy))} to complete`))}</p></a>`);
+  }
+  if (next) {
+    const c = next.c;
+    tiles.push(`<a class="dtile" href="#item=${encodeURIComponent(c.id)}" data-open><p class="dk">Best next buy</p>
+      <div class="dpics one"><span class="tile">${tile(c.it, 300, "120px")}</span></div>
+      <p class="dv"><b>${esc(c.brand || "")}</b> ${esc(c.name)} · ${gbp(c.price)}${next.occasions.length ? ` · completes ${esc(listJoin(next.occasions.map(o => o.toLowerCase())))}` : ""}</p></a>`);
+  }
+  if (drops.length) {
+    const top = drops[0].it;
+    tiles.push(`<a class="dtile" href="#deals" data-go="deals" data-deal-sort="drop"><p class="dk">Cheaper than when you saw ${drops.length === 1 ? "it" : "them"}</p>
+      <div class="dpics one"><span class="tile">${tile(top, 300, "120px")}</span></div>
+      <p class="dv">${plural(drops.length, "piece")} you like ${drops.length === 1 ? "is" : "are"} down; ${esc(top.brand || "")} ${esc(top.name)} by ${gbp(Math.round(seenDrop(top)))}</p></a>`);
+  }
+  box.hidden = !tiles.length;
+  box.innerHTML = tiles.join("");
 }
 /* First visit without a style yet: a short set of questions, or just browse. */
 function renderWelcome() {
@@ -1140,7 +1178,7 @@ function renderOutfits() {
   // Today's look
   const today = occ === "all" ? O.todayLook(L.list, Date.now()) : null;
   $("todayBlock").hidden = !today;
-  if (today) $("todayBlock").innerHTML = `<h2 class="sec">Wear today <small>${esc(today.occasion.name)}</small></h2>` + `<div class="looks one">${lookHTML(today.look, today.occasion, {})}</div>`;
+  if (today) $("todayBlock").innerHTML = `<h2 class="sec">${today.look.mode === "own" ? "Wear today" : "Look of the day"} <small>${esc(today.occasion.name)}</small></h2>` + `<div class="looks one">${lookHTML(today.look, today.occasion, {})}</div>`;
   // Each occasion
   $("occasions").innerHTML = list.filter(o => occ === "all" || o.formula.id === occ).map(o => `<section class="block occ" id="occ-${esc(o.formula.id)}">
     <div class="occ-head"><h2 class="sec">${esc(o.formula.name)} <small>${esc(o.formula.when || "")}</small></h2>
@@ -1222,16 +1260,55 @@ function renderProgress() {
 /* ------------------------------------------------------------------ Deals */
 /* The better the match, the smaller the discount it needs (the brief's "depends on the match"). */
 const needs = pct => pct >= 80 ? 10 : pct >= 65 ? 20 : pct >= 50 ? 30 : 45;
-const DEAL_SORTS = [["match", "Best match for you"], ["gap", "Fills an outfit gap"], ["disc", "Biggest discount"], ["save", "Biggest saving (£)"],
-  ["low", "Price: low to high"], ["high", "Price: high to low"], ["new", "Newest first"]];
+const DEAL_SORTS = [["value", "Best for you"], ["match", "Best match"], ["gap", "Fills an outfit gap"], ["drop", "Dropped since you saw it"],
+  ["disc", "Biggest discount"], ["save", "Biggest saving (£)"], ["low", "Price: low to high"], ["high", "Price: high to low"], ["new", "Newest first"]];
 const saving = it => it.was && it.price != null && it.was > it.price ? it.was - it.price : 0;
-function dealMeta(x) {
-  const it = x.it, sv = saving(it), bits = [], e = ent(it.key) || {};
+const seenDrop = it => { const e = ent(it.key) || {}; return e.lp != null && it.price != null && e.lp - it.price >= 1 ? e.lp - it.price : 0; };
+/* The same piece elsewhere: other shops (and other colours) selling it in your size, cheapest first. */
+function listingsOf(it) {
+  if (!it || (!it.fam && !it.img)) return [];
+  const z = mySizes(), m = model();
+  return feedItems().filter(o => o.key !== it.key && o.inStock !== false && o.price != null && ((it.fam && o.fam === it.fam) || (it.img && o.img === it.img)) &&
+    E.sizeOk(o, z) && !E.hiddenWhy(m, o)).sort((a, b) => a.price - b.price);
+}
+const colourOfIt = it => (it.traits.find(t => t.startsWith("c:")) || "").slice(2);
+/* Other shops with this piece in the same colour: is this the cheapest? */
+function shopCompare(it) {
+  const same = listingsOf(it).filter(o => o.store !== it.store && colourOfIt(o) === colourOfIt(it));
+  if (!same.length) return null;
+  const cheaper = same.filter(o => o.price < it.price - 0.5);
+  return cheaper.length ? {cheaper: cheaper[0], n: same.length + 1} : {cheapest: true, n: same.length + 1};
+}
+/* Deal facts, most telling first: what you'd save, what the price watch saw, other shops, your outfits. */
+function dealBits(it) {
+  const bits = [], f = E.priceFacts(it, localDay()), sv = saving(it), sd = seenDrop(it), cmp = shopCompare(it);
   if (sv >= 1) bits.push(`Save ${gbp(Math.round(sv))}`);
-  if (e.lp != null && it.price != null && e.lp - it.price >= 1) bits.push(`down ${gbp(Math.round(e.lp - it.price))} since you saw it`);
+  if (sd) bits.push(`down ${gbp(Math.round(sd))} since you saw it`);
+  else if (f.drop >= 1) bits.push(`down ${gbp(Math.round(f.drop))} since we started watching`);
+  if (f.higher >= 1) bits.push(`was ${gbp(it.lo)} recently`);
+  else if (f.lowest && (it.disc || 0) >= 10) bits.push(`lowest in ${f.days} days`);
+  if (cmp && cmp.cheapest) bits.push(`cheapest of ${cmp.n} shops`);
+  else if (cmp && cmp.cheaper) bits.push(`${gbp(cmp.cheaper.price)} at ${cmp.cheaper.store}`);
   if (gaps().gapRoles.has(it.role)) bits.push("fills an outfit gap");
   if (it.kind === "find") bits.push("checked against your brief");
-  return bits.length ? `<p class="meta go">${esc(bits.join(" · "))}</p>` : "";
+  return {bits, facts: f, cmp};
+}
+function dealMeta(x) {
+  const {bits} = dealBits(x.it);
+  return bits.length ? `<p class="meta go">${esc(bits.slice(0, 4).join(" · "))}</p>` : "";
+}
+/* Best for you: how well it suits you, then how good the deal really is (a drop we saw beats a sale price that never moves),
+   whether it fills a gap in your outfits, and whether it's cheaper elsewhere. */
+function dealValue(x) {
+  const it = x.it, {facts, cmp} = dealBits(it);
+  let v = (x.sc.taste ?? x.sc.s) + Math.min(it.disc || 0, 60) / 60;
+  if (gaps().gapRoles.has(it.role)) v += 0.4;
+  if (facts.drop >= 1 || seenDrop(it)) v += 0.35;
+  if (facts.lowest && (it.disc || 0) >= 10) v += 0.2;
+  if (facts.higher >= 1) v -= 0.3;
+  if (facts.flat) v -= 0.15;
+  if (cmp && cmp.cheaper) v -= 0.4;
+  return v;
 }
 /* A deal has to be a piece you'd want (a fair match, nothing you've ruled out) and a real reduction: the better the match,
    the smaller the discount it needs. One card per piece: the best deal among its colours and shops. */
@@ -1249,11 +1326,14 @@ function renderDeals() {
   if (D.cat !== "all" && !counts[D.cat]) D.cat = "all";
   $("dealCats").innerHTML = filtersNow().filter(([k]) => k === "all" || (k !== "new" && k !== "sale" && counts[k]))
     .map(([k, l]) => `<button class="chip" data-dcat="${k}" aria-pressed="${D.cat === k}">${esc(l)}<span class="n">${k === "all" ? all.length : counts[k]}</span></button>`).join("");
-  if (!DEAL_SORTS.some(([k]) => k === D.sort)) D.sort = "match";
+  if (!DEAL_SORTS.some(([k]) => k === D.sort)) D.sort = "value";
   $("dealSort").value = D.sort;
   const gapR = gaps().gapRoles, best = (a, b) => b.sc.s - a.sc.s;
+  const val = new Map(all.map(x => [x.it.key, dealValue(x)]));
   const by = {
-    match: best,
+    value: (a, b) => val.get(b.it.key) - val.get(a.it.key),
+    match: (a, b) => (b.sc.taste ?? b.sc.s) - (a.sc.taste ?? a.sc.s) || best(a, b),
+    drop: (a, b) => (seenDrop(b.it) - seenDrop(a.it)) || (E.priceFacts(b.it, localDay()).drop - E.priceFacts(a.it, localDay()).drop) || best(a, b),
     gap: (a, b) => (gapR.has(b.it.role) - gapR.has(a.it.role)) || best(a, b),
     disc: (a, b) => (b.it.disc - a.it.disc) || best(a, b),
     save: (a, b) => (saving(b.it) - saving(a.it)) || best(a, b),
@@ -1313,7 +1393,16 @@ function renderDrawer(it, focus) {
     avail = "No longer in stock in your size, or gone from the shop.";
   } else {
     avail = `In stock in your size at ${esc(it.store || "the shop")}${it.size ? ` (${esc(String(it.size).split("|")[0])})` : ""}.` + (it.firstSeen ? ` First seen ${dayName(it.firstSeen)}.` : "");
+    // What the price watch has seen since it started watching this piece.
+    const f = E.priceFacts(it, localDay()), w = [];
+    if (f.drop >= 1) w.push(`down ${gbp(Math.round(f.drop))} from ${gbp(it.hi)}`);
+    if (f.higher >= 1) w.push(`it was ${gbp(it.lo)} recently, so it may drop again`);
+    else if (f.lowest) w.push(`the lowest price in ${f.days} days`);
+    if (f.flat && !w.length) w.push(`the same "sale" price for ${f.days} days`);
+    if (w.length && it.ps) money = `Price watch since ${dayName(it.ps)}: ${w.join("; ")}.`;
   }
+  // Where else to buy it: the same piece at other shops and in other colours, in your size, cheapest first.
+  const wheres = it.kind === "gone" ? [] : listingsOf(it).slice(0, 6);
   const hist = it.kind === "watch" ? ((S.history || {})[String(it.id)] || []).filter(h => h[1] != null) : [];
   const fi = it.kind === "watch" ? fitInfo(it) : null;
   const verdict = fi ? ({good: "Should suit your build.", check: "Worth checking before you buy.", avoid: "Doesn't fit your brief."}[fi.v] || "") : "";
@@ -1333,7 +1422,10 @@ function renderDrawer(it, focus) {
       <div class="d-row">${chip("love", `${e.s === "love" ? "♥" : "♡"} Love`, e.s === "love")}${chip("like", "✓ Like", e.s === "like")}${isPass(e.s) ? chip("unhide", "↺ Bring back", false) : chip("nope", "✕ Not for me", false)}${chip("more", "More like this", e.more)}
         ${chip("save", e.save ? "Saved" : "Save", e.save)}${chip("pricey", "Too pricey", e.pricey)}${chip("own", "Own similar", e.own)}${chip("bought", "Bought it", e.bought || it.bought)}</div>
     </div>
-    <div class="d-sec"><h3>Availability</h3><p>${avail}</p>${money ? `<p class="soft">${money}</p>` : ""}${sparkHTML(it, hist)}</div>
+    <div class="d-sec"><h3>Availability</h3><p>${avail}</p>${money ? `<p class="soft">${esc(money)}</p>` : ""}${sparkHTML(it, hist)}</div>
+    ${wheres.length ? `<div class="d-sec"><h3>Also in your size</h3><ul class="wheres">${wheres.map(o => `<li><a class="card-hit" href="#item=${encodeURIComponent(o.key)}" data-open data-swap>
+      <span class="w-shop">${esc(o.store || o.brand || "")}</span><span class="w-col">${esc(cword(colourOfIt(o)) || "")}</span>
+      <span class="w-pr num${o.price < (it.price ?? Infinity) - 0.5 ? " red" : ""}">${gbp(o.price)}${o.disc >= 10 ? ` <small>−${o.disc}%</small>` : ""}</span></a></li>`).join("")}</ul></div>` : ""}
     ${fi ? `<div class="d-sec"><h3>Fit</h3><p>${verdict} ${esc(fi.note)}</p>${fi.reach ? `<p class="soft">${esc(fi.reach)}</p>` : ""}</div>` : ""}
     ${it.why && it.kind === "pick" ? `<div class="d-sec"><h3>Why Claude picked it</h3><p>${esc(it.why)}</p></div>` : ""}
     ${it.note ? `<div class="d-sec"><h3>Why it's on the list</h3><p>${esc(it.note)}</p></div>` : ""}
@@ -2252,11 +2344,13 @@ async function checkMoved() {
 const host = {
   state: () => S,
   onStatus: () => { renderWho(); const w = $("syncWords"); if (w) w.textContent = syncWords(); },
-  onRemote: () => {
+  // visible: false when only quiet signals changed (pieces seen or opened on another device): the model takes them in,
+  // but the page isn't redrawn under you (no flashing photos, no swipe card reset mid-drag).
+  onRemote: visible => {
     bump();
     saveLocal();
     applyTheme();
-    if (!S.data) return;
+    if (!S.data || visible === false) return;
     // Your account's brief may shop for a department this device hasn't loaded yet.
     ensurePools().then(changed => { if (changed) refreshAll(true); });
     if (S.taps === 0 && S.view === "for-you") renderView("for-you", true);
@@ -2271,7 +2365,9 @@ function wire() {
     if (nav) { ev.preventDefault(); show(nav.dataset.view); return; }
     const go = t.closest("[data-go]");
     if (go) {
+      ev.preventDefault();
       if (go.dataset.saved) { S.savedTab = device.savedTab = go.dataset.saved; saveDevice(); S.rendered.saved = -1; }
+      if (go.dataset.dealSort) { S.deals.sort = go.dataset.dealSort; S.deals.cat = "all"; S.rendered.deals = -1; }
       show(go.dataset.go);
       const to = go.dataset.anchor && $(go.dataset.anchor);
       if (to) setTimeout(() => to.scrollIntoView({block: "start", behavior: "smooth"}), 30);

@@ -47,6 +47,7 @@
       <p class="tally" id="fyTally" hidden></p>
     </div>
     <section class="welcome" id="welcome" hidden></section>
+    <section class="day" id="dayBlock" aria-label="Your day" hidden></section>
     <div class="fybar">
       <div class="chips" id="fyFilters" aria-label="Show"></div>
       <div class="fytools">
@@ -112,8 +113,10 @@
       <div class="chips" id="dealCats" aria-label="Category"></div>
       <label class="sortby"><span>Sort by</span>
         <select id="dealSort" aria-label="Sort deals">
-          <option value="match">Best match for you</option>
+          <option value="value">Best for you</option>
+          <option value="match">Best match</option>
           <option value="gap">Fills an outfit gap</option>
+          <option value="drop">Dropped since you saw it</option>
           <option value="disc">Biggest discount</option>
           <option value="save">Biggest saving (£)</option>
           <option value="low">Price: low to high</option>
