@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13T12:15:54.693068Z",
+ "generated": "2026-12-13T18:15:58.541450Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -19,25 +19,6 @@
    "score": 68.9,
    "role": "jacket",
    "why": "50% off at Community Clothing · L in stock · stone · jackets & overshirts"
-  },
-  {
-   "key": "finisterre.com/mens-organic-cotton-resurge-jacket-indigo-grey",
-   "first_seen": "2026-10-08",
-   "store": "Finisterre",
-   "brand": "Finisterre",
-   "name": "Resurge Denim Jacket",
-   "image": "https://cdn.shopify.com/s/files/1/1074/5128/files/resurge-denim-edit04_e96e7eac-07a5-4ed5-91f2-b074737fcfc9.jpg?v=1773744791",
-   "url": "https://finisterre.com/products/mens-organic-cotton-resurge-jacket-indigo-grey",
-   "category": "Jackets & Overshirts",
-   "price": 78.0,
-   "was": 155.0,
-   "discount_pct": 50,
-   "size": "L",
-   "colour": "indigo",
-   "tier": "deal",
-   "score": 56.3,
-   "role": "jacket",
-   "why": "50% off at Finisterre · L in stock · indigo · jackets & overshirts"
   },
   {
    "key": "walklondonshoes.co.uk/lambeth-chelsea-boot-brown-suede",
