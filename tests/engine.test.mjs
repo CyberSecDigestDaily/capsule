@@ -50,6 +50,12 @@ t("the owner's brief sinks logos properly; a discount lifts the rank but never t
   assert.equal(a.pct, b.pct, "same piece, same match");
   assert.ok(b.s > a.s, "the reduced one ranks higher");
 });
+t("a shop that won't deliver where you are sinks the piece, but its match stays its match", () => {
+  const m = E.makeModel({brief: {v: 1, rubric: true, colours: {navy: "love"}}, entries: {}});
+  const it = pool({u: "https://shop.example/products/crew", n: "Lambswool Crew, navy", r: "knit", s: "Far Shop"});
+  const a = E.score(m, it, {}), b = E.score(m, it, {noShip: new Set(["Far Shop"])});
+  assert.ok(b.s < a.s - 1 && b.pct === a.pct, JSON.stringify({a: a.s, b: b.s}));
+});
 t("washed finish and texture are read", () => {
   const it = pool({n: "Garment Dyed Waffle Henley, black", r: "tee"});
   assert.ok(it.traits.includes("w:washed") && it.traits.includes("x:waffle") && it.traits.includes("c:black"));
