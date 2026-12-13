@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13T06:16:00.307597Z",
+ "generated": "2026-12-13T09:02:26.323786Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -1608,11 +1608,11 @@
   ]
  },
  "drop": {
-  "date": "2026-12-11",
-  "at": "2026-12-11T09:08:37.167821Z",
-  "subject": "The Drop · Fri 11 Dec: Tan suede Janoski £59.95 (−33%) + 2 more picks",
+  "date": "2026-12-13",
+  "at": "2026-12-13T09:02:26.323786Z",
+  "subject": "The Drop · Sun 13 Dec: nothing new today",
   "via": "smtp",
-  "images": 6,
-  "status": "waiting for today's review"
+  "images": 3,
+  "status": "sent"
  }
 }
