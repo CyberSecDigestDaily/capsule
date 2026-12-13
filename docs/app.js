@@ -88,7 +88,8 @@ const S = {
   fy: {filter: "all", keys: null, meta: {}, extra: [], at: 0, q: "", sort: "match"}, shop: {cat: "all", status: "all", q: "", sort: "match", hideOwned: false},
   occ: "all", shuffle: {}, shuffleAvoid: {}, looks: null, looksAt: -1,
   train: null, taps: 0, prevVisit: null, drawer: null, drawerPushed: false, lastFocus: null, lingerT: 0,
-  linkCode: null, notes: null, where: null, rendered: {}, toastT: 0, seenSession: new Set()
+  linkCode: null, notes: null, where: null, rendered: {}, toastT: 0, seenSession: new Set(),
+  wx: null // today's forecast where you are (see loadWeather)
 };
 const defaultCfg = () => ({counts: {}, caps: {}, pins: {}, owned: {}, profile: {}, closet: {}, resetAt: null, explore: 0.2, theme: "auto", reach: null, rules: null});
 // Per-device bits that never sync: when you last visited (for "new since your last visit"), the one-off v4 import, and
@@ -357,11 +358,46 @@ function ranked() {
   }
   return S.R;
 }
+/* ------------------------------------------------------------------ weather */
+/* Today's forecast where you are: the town you picked (About you), or the rough location of your connection. Fetched from
+   Capsule's own server (which asks Open-Meteo), kept on this device for 45 minutes. No server (the static copy): none. */
+const KEY_WX = "capsule.wx";
+function wxPlace() { return E.placeOf(prof().place); }
+async function loadWeather(force) {
+  if (!(await A.hasServer())) return;
+  const pl = wxPlace(), key = pl ? `${pl.lat},${pl.lon}` : "auto";
+  const kept = store.get(KEY_WX, null);
+  if (!force && kept && kept.key === key && Date.now() - kept.at < 45 * 60e3 && kept.data && kept.data.days) { setWeather(kept.data); return; }
+  try {
+    const r = await fetch("/api/weather" + (pl ? `?lat=${pl.lat}&lon=${pl.lon}` : ""), {credentials: "same-origin"});
+    const d = r.ok ? await r.json() : null;
+    if (!d || d.none || !Array.isArray(d.days)) { setWeather(null); return; }
+    if (pl) d.place = pl.name;
+    store.set(KEY_WX, {key, at: Date.now(), data: d});
+    setWeather(d);
+  } catch (e) { /* no weather today: looks fall back to the time of year */ }
+}
+function setWeather(d) {
+  const before = JSON.stringify(S.wx);
+  S.wx = d;
+  if (JSON.stringify(d) === before) return;
+  S.looks = null;
+  if (!S.data) return;
+  if (S.view === "for-you") renderDay(S.fy.filter === "all" && !S.fy.q && S.fy.sort === "match");
+  else if (S.view === "outfits") renderOutfits();
+  else if (S.view === "you" && !youBusy()) renderYou();
+}
+/* Today's forecast for outfits (docs/outfits.js weatherFlags), or null. */
+function todayWx() {
+  const days = (S.wx && S.wx.days) || [];
+  return O.weatherFlags(days.find(d => d.d === localDay()) || days[0] || null);
+}
+
 /* Complete looks for every occasion (docs/outfits.js), rebuilt when anything changes. */
 function looks() {
   if (!S.looks || S.looksAt !== S.version) {
     const owned = ownedPieces().map(O.ownedPiece);
-    S.looks = {owned, list: O.buildLooks(ranked().all, owned, formulas(), {now: Date.now(), seed: localDay(), shuffle: S.shuffle, avoid: S.shuffleAvoid})};
+    S.looks = {owned, list: O.buildLooks(ranked().all, owned, formulas(), {now: Date.now(), seed: localDay(), shuffle: S.shuffle, avoid: S.shuffleAvoid, weather: todayWx()})};
     S.looks.next = O.nextBuys(S.looks.list, owned, 3);
     S.looksAt = S.version;
   }
@@ -802,7 +838,8 @@ function renderDay(on) {
   if (today) {
     const l = today.look, own = l.mode === "own";
     const pics = l.pieces.filter(p => p.c.image).slice(0, 3);
-    tiles.push(`<a class="dtile" href="#outfits" data-go="outfits"><p class="dk">${own ? "Wear today" : "Look of the day"} · ${esc(today.occasion.name)}</p>
+    const wl = O.weatherLine(todayWx());
+    tiles.push(`<a class="dtile" href="#outfits" data-go="outfits"><p class="dk">${own ? "Wear today" : "Look of the day"} · ${esc(today.occasion.name)}${wl ? ` · ${esc(wl)}` : ""}</p>
       <div class="dpics">${pics.map(p => `<span class="tile">${tile({image: p.c.image, brand: p.c.brand, name: p.c.name}, 300, "90px")}</span>`).join("")}</div>
       <p class="dv">${esc(l.notes[0] || (own ? "All yours already" : `${gbp(Math.round(l.toBuy))} to complete`))}</p></a>`);
   }
@@ -1178,7 +1215,8 @@ function renderOutfits() {
   // Today's look
   const today = occ === "all" ? O.todayLook(L.list, Date.now()) : null;
   $("todayBlock").hidden = !today;
-  if (today) $("todayBlock").innerHTML = `<h2 class="sec">${today.look.mode === "own" ? "Wear today" : "Look of the day"} <small>${esc(today.occasion.name)}</small></h2>` + `<div class="looks one">${lookHTML(today.look, today.occasion, {})}</div>`;
+  const wl = O.weatherLine(todayWx()), wp = S.wx && S.wx.place ? ` in ${S.wx.place}` : "";
+  if (today) $("todayBlock").innerHTML = `<h2 class="sec">${today.look.mode === "own" ? "Wear today" : "Look of the day"} <small>${esc(today.occasion.name)}${wl ? ` · ${esc(wl)}${esc(wp)}` : ""}</small></h2>` + `<div class="looks one">${lookHTML(today.look, today.occasion, {})}</div>`;
   // Each occasion
   $("occasions").innerHTML = list.filter(o => occ === "all" || o.formula.id === occ).map(o => `<section class="block occ" id="occ-${esc(o.formula.id)}">
     <div class="occ-head"><h2 class="sec">${esc(o.formula.name)} <small>${esc(o.formula.when || "")}</small></h2>
@@ -1655,9 +1693,20 @@ function profileForm() {
     <div class="sizeadv-box">${sizeAdviceHTML()}</div>
     <h3 class="sub3">Colouring <span class="faint">nudges colours gently</span></h3>
     <p class="plabel">Skin</p>${chips("skin", SKIN)}<p class="plabel">Hair</p>${chips("hair", HAIR)}
-    <h3 class="sub3">Weather where you live</h3>${chips("climate", CLIMATE)}
+    <h3 class="sub3">Today's weather <span class="faint">your outfits follow it</span></h3>${wxPickerHTML()}
+    <p class="plabel">Usually where you live</p>${chips("climate", CLIMATE)}
     <h3 class="sub3">Fabrics to avoid <span class="faint">they sink to the bottom</span></h3>${chips("avoid", AVOIDF, true)}
   </div>`;
+}
+/* Where your weather comes from: a town you picked, or the rough location of your connection (about 10 km). */
+function wxPickerHTML() {
+  const pl = wxPlace(), w = todayWx();
+  const now = S.wx && S.wx.days ? `${S.wx.place ? esc(S.wx.place) + ": " : ""}${esc(O.weatherLine(w))}` : "";
+  const from = pl ? `For ${esc(pl.name)}.` : S.wx && S.wx.from === "connection" ? "From the rough location of your connection." : A.acct.server ? "No forecast yet." : "";
+  return `<div class="wxpick"><p class="soft" id="wxNow">${from}${now ? ` Now: ${now}.` : ""}</p>
+    <div class="row"><input class="textin" id="wxQ" maxlength="60" placeholder="${pl ? "Change town" : "Pick a town instead"}" aria-label="Town for your weather" autocomplete="off">
+      <button class="btn small ghost" type="button" data-you="wx-find">Find</button>${pl ? `<button class="linkish" type="button" data-you="wx-auto">Use my rough location</button>` : ""}</div>
+    <div class="wxlist" id="wxList"></div></div>`;
 }
 function sizeAdviceHTML() {
   const p = prof(), a = E.sizeAdvice(p), sz = (S.data && S.data.sizes) || {};
@@ -2083,6 +2132,35 @@ async function youAction(what, btn) {
         setCfg(c => { c.resetAt = new Date().toISOString(); });
         refreshAll(true);
         toast("Starting afresh from your style brief.", {undo: () => { setCfg(c => { c.resetAt = prev; }); refreshAll(true); }});
+        break;
+      }
+      case "wx-find": {
+        const q = (($("wxQ") || {}).value || "").trim();
+        const list = $("wxList");
+        if (q.length < 2) { toast("Type a town or city."); break; }
+        const r = await fetch("/api/place?q=" + encodeURIComponent(q), {credentials: "same-origin"});
+        const d = r.ok ? await r.json() : null;
+        const places = (d && d.places) || [];
+        list.innerHTML = places.length ? places.map(p => {
+          const label = [p.name, p.area && p.area !== p.name ? p.area : "", p.country].filter(Boolean).join(", ").slice(0, 60);
+          return `<button type="button" class="chip" data-you="wx-pick" data-place="${esc(`${p.lat},${p.lon}|${label.replace(/[^\p{L}\p{M}0-9 .,'’()-]/gu, "")}`)}">${esc(label)}</button>`;
+        }).join("") : `<p class="soft">No town by that name. Try another spelling.</p>`;
+        break;
+      }
+      case "wx-pick": {
+        if (setProfile("place", btn.dataset.place)) {
+          const pl = wxPlace();
+          toast(`Weather for ${pl ? pl.name : "that town"}. Your outfits follow it.`);
+          await loadWeather(true);
+          rerenderProfile();
+        } else toast("That town couldn't be saved.");
+        break;
+      }
+      case "wx-auto": {
+        setProfile("place", null);
+        await loadWeather(true);
+        rerenderProfile();
+        toast("Back to your connection's rough location.");
         break;
       }
     }
@@ -2672,5 +2750,6 @@ async function init() {
   const {kv} = parseHash();
   if (kv.item && !S.drawer) openDrawer(kv.item, {});
   acctReady.catch(() => {});
+  loadWeather();
 }
 init();

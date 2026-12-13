@@ -707,3 +707,9 @@ footer .links { display: flex; gap: 18px; }
 .wheres .w-col { color: var(--muted); font-size: 13px; }
 .wheres .w-pr small { color: var(--sale); font-weight: 650; }
 .wheres .w-pr.red { color: var(--sale); }
+
+/* Weather town picker (You › About you). */
+.wxpick .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 6px; }
+.wxpick .textin { flex: 1 1 200px; min-width: 0; }
+.wxlist { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.wxlist .soft { margin: 0; }

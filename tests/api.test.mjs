@@ -60,6 +60,21 @@ ok(/frame-ancestors 'none'/.test(r.headers.get("content-security-policy") || "")
 r = await phone.get("/");
 ok(r.status === 200 && /script-src 'self'/.test(r.headers.get("content-security-policy") || ""), "page gets the strict CSP");
 
+section("Weather for outfits");
+r = await phone.get("/api/weather?lat=54.66&lon=-5.68");
+ok(r.status === 200 && r.data.lat === 54.7 && r.data.lon === -5.7, "a picked place is rounded to about 10 km", r.data && {lat: r.data.lat, lon: r.data.lon});
+const wx0 = r.data && r.data.days && r.data.days[0];
+ok(wx0 && wx0.tmax === 7.2 && wx0.pop === 85 && wx0.rainFrom === 14 && r.data.days.length === 2, "today and tomorrow, with when the rain starts", wx0);
+ok(!/no-store/.test(r.headers.get("cache-control") || "") && /max-age/.test(r.headers.get("cache-control") || ""), "the forecast can be cached a little");
+r = await phone.get("/api/weather");
+ok(r.status === 200 && (r.data.none === true || (Array.isArray(r.data.days) && r.data.from === "connection")), "no place: the connection's rough location, or none", r.data);
+r = await phone.get("/api/weather?lat=123&lon=0");
+ok(r.status === 400, "off the map is refused");
+r = await phone.get("/api/place?q=Bangor");
+ok(r.status === 200 && r.data.places.length === 2 && r.data.places[0].area === "Northern Ireland" && r.data.places[0].lat === 54.7, "towns to pick from, rounded", r.data);
+r = await phone.get("/api/place?q=" + encodeURIComponent("<script>"));
+ok(r.status === 400, "a town search must be a name");
+
 section("Invite-only sign-up");
 r = await stranger.post("/api/auth/register/options", {handle: "someone", invite: "nope-nope-nope-nope-nope"});
 ok(r.status === 403 && r.data.error === "invite_needed", "no valid invite, no account", r.data);

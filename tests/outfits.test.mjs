@@ -131,6 +131,30 @@ t("winter: the coat you own goes into the look; without one, a fresh look adds o
   const june = O.buildLooks(shop, [], [office], {now: Date.parse("2026-06-15T12:00:00Z"), seed: "w"})[0].looks[0];
   assert.ok(!june.pieces.some(p => p.c.role === "jacket"), "no coat in June");
 });
+t("today's weather: rain picks the waxed jacket and boots, not suede; a warm day drops the coat; a cold June day adds one", () => {
+  const wardrobe = [
+    piece("Stretch Chinos, stone", "chino", {s: 1.8}), piece("Lambswool Crew, navy", "knit", {s: 2.0}), piece("Organic Tee, white", "tee", {s: 1.4}),
+    piece("Field Jacket, olive", "jacket", {s: 2.2}), piece("Waxed Jacket, olive", "jacket", {s: 1.6}),
+    piece("Suede Chelsea Boot, tan", "boot", {s: 2.2, c: "Footwear"}), piece("Leather Derby Boot, brown", "boot", {s: 1.6, c: "Footwear"})
+  ];
+  const rain = O.weatherFlags({tmax: 7, tmin: 3, feel: 1, mm: 6, pop: 90, wind: 30, rainFrom: 14});
+  assert.ok(rain.wet && rain.cold && !rain.warm);
+  assert.equal(O.weatherLine(rain), "7°, rain from 2pm");
+  const wet = O.buildLooks(wardrobe, [], [office], {now: NOW, seed: "r", weather: rain})[0].looks[0];
+  const names = wet.pieces.map(p => p.c.name).join(" | ");
+  assert.ok(/Waxed Jacket/.test(names) && /Leather Derby Boot/.test(names), names);
+  assert.ok(/Rain-ready/.test(wet.notes[0] || ""), wet.notes.join(" | "));
+  const dry = O.buildLooks(wardrobe, [], [office], {now: NOW, seed: "r", weather: O.weatherFlags({tmax: 7, tmin: 2, mm: 0, pop: 5})})[0].looks[0];
+  assert.ok(/Suede Chelsea/.test(dry.pieces.map(p => p.c.name).join()), "suede is fine on a dry day");
+  const warm = O.buildLooks(wardrobe, [], [office], {now: NOW, seed: "r", weather: O.weatherFlags({tmax: 21, tmin: 12, mm: 0, pop: 0})})[0].looks[0];
+  assert.ok(!warm.pieces.some(p => p.c.role === "jacket"), "no coat on a 21° day, even in November");
+  const june = Date.parse("2026-06-15T12:00:00Z");
+  const coldJune = O.buildLooks(wardrobe, [], [office], {now: june, seed: "r", weather: O.weatherFlags({tmax: 11, tmin: 6, mm: 0, pop: 10})})[0].looks[0];
+  assert.ok(coldJune.pieces.some(p => p.c.role === "jacket"), "a cold June day gets a coat");
+  const lounge = O.DEFAULT_FORMULAS.find(f => f.id === "lounge");
+  assert.ok(O.buildLooks([piece("Raglan Sweat, grey", "sweat"), piece("Loopback Joggers, navy", "jogger"), piece("Boston Clog, taupe suede", "clog", {c: "Footwear"})],
+    [], [lounge], {now: NOW, weather: rain})[0].looks.length >= 1, "indoors ignores the rain");
+});
 t("occasions from the brief's answers", () => {
   const ids = O.occasionsFor({contexts: ["office", "outdoor & photography", "lounging"]}).map(f => f.id);
   assert.deepEqual(ids, ["office", "outdoor", "lounge"]);

@@ -105,9 +105,9 @@ export const OCCASION = {
   outdoor: {formal: [-1, 1.4], want: ["det:waterproof", "f:waxed", "st:outdoor", "f:fleece", "det:lined", "f:nylon"], avoid: ["st:smart", "f:satin", "f:velvet", "f:linen"], wet: true},
   hiking: {formal: [-1.4, 1.1], want: ["det:waterproof", "st:outdoor", "f:fleece", "f:nylon", "det:performance"], avoid: ["st:smart", "f:suede", "f:denim", "f:leather", "f:linen"], wet: true},
   travel: {formal: [-0.8, 1.4], want: ["f:merino", "f:jersey", "det:pockets"], avoid: ["f:satin", "x:sequin"]},
-  lounge: {formal: [-2.5, 0.5], want: ["f:fleece", "f:jersey", "f:brushed", "det:hood", "f:cashmere"], avoid: ["f:denim", "st:smart", "r:boot", "r:shoe", "f:waxed", "det:waterproof"]},
+  lounge: {indoor: true, formal: [-2.5, 0.5], want: ["f:fleece", "f:jersey", "f:brushed", "det:hood", "f:cashmere"], avoid: ["f:denim", "st:smart", "r:boot", "r:shoe", "f:waxed", "det:waterproof"]},
   // strict: a look from the shops has to have at least one piece made for it (no gym looks from cotton and skate shoes).
-  gym: {formal: [-2.5, 0.3], strict: true, want: ["st:athleisure", "f:nylon", "det:performance", "det:silver"],
+  gym: {indoor: true, formal: [-2.5, 0.3], strict: true, want: ["st:athleisure", "f:nylon", "det:performance", "det:silver"],
     avoid: ["f:denim", "f:wool", "f:lambswool", "f:cord", "f:waxed", "x:cable", "f:suede", "f:leather", "det:classic", "st:heritage"]},
   beach: {formal: [-2.5, 0.9], want: ["f:linen", "sea:summer", "f:canvas"], avoid: ["sea:winter", "f:wool", "f:fleece", "f:waxed", "det:lined"]}
 };
@@ -126,6 +126,22 @@ export function formality(c) {
   return Math.round(v * 100) / 100;
 }
 const occasionOf = f => Object.assign({}, OCCASION[f && f.id] || {}, (f && f.occasion) || {});
+
+/* ------------------------------------------------------------------ weather */
+/* What a day's forecast means for an outfit. day: {tmax, tmin, feel, mm, pop, wind, rainFrom} (the site's /api/weather). */
+export function weatherFlags(day) {
+  if (!day || typeof day.tmax !== "number") return null;
+  const t = day.tmax, feel = typeof day.feel === "number" ? day.feel : typeof day.tmin === "number" ? day.tmin : t;
+  return {t: Math.round(t), lo: typeof day.tmin === "number" ? Math.round(day.tmin) : null, cold: t <= 9 || feel <= 2, chilly: t <= 15,
+    warm: t >= 20, wet: (day.pop || 0) >= 50 || (day.mm || 0) >= 1, windy: (day.wind || 0) >= 40, rainFrom: typeof day.rainFrom === "number" ? day.rainFrom : null};
+}
+const hourName = h => (h === 12 ? "noon" : h < 12 ? `${h}am` : `${h - 12}pm`);
+/* "7°, rain from 2pm", "18°, windy". */
+export function weatherLine(w) {
+  if (!w) return "";
+  const rain = w.wet ? (w.rainFrom != null && w.rainFrom >= 10 ? `, rain from ${hourName(w.rainFrom)}` : ", rain") : "";
+  return `${w.t}°${rain}${w.windy ? ", windy" : ""}`;
+}
 
 /* ------------------------------------------------------------------ colour */
 // How light each colour reads (0 black .. 5 white), for contrast.
@@ -269,7 +285,28 @@ export function judge(pieces, formula, o = {}) {
     if ((p.c.traits || []).includes("sea:summer")) s -= 0.8;
     if (p.slot.needIn === "winter") s += 0.6;
   }
-  // Notes: what makes it work, in a few words. First, why it suits the occasion (only when it does).
+  // Today's weather: a coat that copes with rain, shoes that don't mind it, warmth on a cold day, nothing heavy on a warm one.
+  const w = o.wx && !occ.indoor ? o.wx : null;
+  if (w) for (const p of pieces) {
+    const tr = p.c.traits || [], r = p.c.role, proof = tr.includes("det:waterproof") || tr.includes("f:waxed");
+    if (w.wet) {
+      if (r === "jacket") s += proof ? 0.6 : -0.4;
+      // Suede and canvas soak through (and suede stains): not on a wet day unless they're waterproofed.
+      if (FOOT.has(r) && !proof && (tr.includes("f:suede") || tr.includes("f:canvas"))) s -= 1.0;
+      if (FOOT.has(r) && ["white", "cream"].includes(p.c.colour)) s -= 0.2;
+    }
+    if (w.cold) {
+      if (tr.some(t => ["det:lined", "f:wool", "f:lambswool", "f:merino", "f:cashmere", "f:fleece", "f:cord"].includes(t))) s += 0.2;
+      if (r === "shorts" || r === "sandal") s -= 1.5;
+    }
+    if (w.warm) {
+      if (r === "jacket" && p.slot.needIn) s -= 1.2;
+      if (tr.some(t => ["det:lined", "f:fleece", "f:wool", "f:lambswool"].includes(t))) s -= 0.4;
+    }
+  }
+  // Notes: what makes it work, in a few words. First, why it suits today's weather and the occasion (only when it does).
+  const wn = w ? weatherNote(w, pieces) : "";
+  if (wn) notes.push(wn);
   const why = !offs ? occasionNote(formula, pieces) : "";
   if (why) notes.push(why);
   if (allBlack) notes.push("All black");
@@ -285,6 +322,15 @@ export function judge(pieces, formula, o = {}) {
   }
   if (texs.size && texs.size <= 2) notes.push(cap1([...texs].map(t => TEXTURE_NAME[t]).join(" and ")) + " for texture");
   return {s, notes: notes.slice(0, 3)};
+}
+/* One line on why a look suits today's weather. */
+function weatherNote(w, pieces) {
+  const coat = pieces.find(p => p.c.role === "jacket"), tr = p => (p && p.c.traits) || [];
+  const proof = coat && tr(coat).some(t => t === "det:waterproof" || t === "f:waxed");
+  if (w.wet && proof) return `Rain-ready for ${w.t}°: ${tr(coat).includes("f:waxed") ? "waxed" : "waterproof"} jacket`;
+  if (w.cold && coat && pieces.some(p => ["knit", "fleece", "sweat", "cardigan", "hoodie"].includes(p.c.role))) return `Warm layers for ${w.t}°`;
+  if (w.warm && !coat) return `Light layers for ${w.t}°`;
+  return "";
 }
 /* One line on why a look suits its occasion, from the pieces actually in it. */
 function occasionNote(f, pieces) {
@@ -314,19 +360,22 @@ function rngFrom(seed) {
   return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1e6) / 1e6; };
 }
 /* The slots that count now: summer-only slots wait for summer, winter layers for winter. */
-function slotsNow(f, now) {
-  const winter = outOfSummer({now});
+function slotsNow(f, now, winter = outOfSummer({now})) {
   return (f.slots || []).filter(sl => !sl.season || (sl.season === "winter" ? winter : !winter));
 }
 /* Best look for one occasion. mode: "own" (only what you own), "few" (the fewest new pieces it takes, at least one),
    "fresh" (mostly new). A slot nothing in stock can fill is left out and named in "missing". */
 function search(f, cands, mode, o) {
-  const slots = slotsNow(f, o.now), winter = outOfSummer({now: o.now});
+  // Today's weather decides it when we know it (and the occasion is outdoors); otherwise the time of year.
+  const wx = o.wx && !occasionOf(f).indoor ? o.wx : null;
+  const winter = wx ? wx.chilly : outOfSummer({now: o.now});
+  const slots = slotsNow(f, o.now, winter);
   const rnd = o.rnd, jitter = o.jitter || 0;
-  // From October to March a coat is part of the look: built in when you own one, and worth adding when you don't.
+  // From October to March (or on a cold day) a coat is part of the look: built in when you own one, and worth adding when
+  // you don't; on a cold or wet day it's needed either way.
   const ownsFor = sl => cands.some(c => c.owned && (sl.roles || []).includes(c.role));
-  const needed = sl => !sl.optional || (sl.needIn === "winter" && winter && ownsFor(sl));
-  const J = pieces => judge(pieces, f, {winter});
+  const needed = sl => !sl.optional || (sl.needIn === "winter" && winter && (ownsFor(sl) || !!(wx && (wx.cold || wx.wet))));
+  const J = pieces => judge(pieces, f, {winter, wx});
   const per = sl => {
     let list = cands.filter(c => (sl.roles || []).includes(c.role));
     if (mode === "own") list = list.filter(c => c.owned);
@@ -397,7 +446,8 @@ function search(f, cands, mode, o) {
 
 /* Looks for every occasion.
    ranked: [{it, sc}] in your size (the engine's rank().all), owned: [ownedPiece], formulas: the occasions to dress for.
-   o: {now, seed, perRole (shop pieces per kind, default 10), shuffle: {formulaId: n}, avoid: {formulaId: [piece ids]}} */
+   o: {now, seed, perRole (shop pieces per kind, default 10), shuffle: {formulaId: n}, avoid: {formulaId: [piece ids]},
+   weather: weatherFlags(today's forecast) or null} */
 export function buildLooks(ranked, owned, formulas, o = {}) {
   const now = o.now || Date.now();
   const perRole = o.perRole || 10;
@@ -412,7 +462,7 @@ export function buildLooks(ranked, owned, formulas, o = {}) {
   const cands = [...owned, ...[...byRole.values()].flat()];
   const used = new Map(), out = [];
   for (const f of formulas || []) {
-    if (f.season === "summer" && outOfSummer({now})) continue;
+    if (f.season === "summer" && (o.weather ? !o.weather.warm : outOfSummer({now}))) continue;
     const n = (o.shuffle && o.shuffle[f.id]) || 0;
     const rnd = rngFrom((o.seed || "") + f.id + n);
     // A shuffle steps away from the new pieces it showed last time.
@@ -421,7 +471,7 @@ export function buildLooks(ranked, owned, formulas, o = {}) {
     for (const mode of ["own", "few", "fresh"]) {
       let look = null;
       for (const way of ways) {
-        const l = search(way, cands, mode, {now, rnd, jitter: n ? 0.9 : 0, used, avoid});
+        const l = search(way, cands, mode, {now, rnd, jitter: n ? 0.9 : 0, used, avoid, wx: o.weather || null});
         if (l && (!look || l.s > look.s)) look = l;
       }
       if (!look) continue;

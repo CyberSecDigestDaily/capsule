@@ -9,10 +9,13 @@ import * as auth from "./auth.js";
 import {getState, postState} from "./sync.js";
 import {patchMe, deleteMe, exportMe, myNotes} from "./account.js";
 import {getReview, postNote} from "./review.js";
+import {getWeather, getPlace} from "./weather.js";
 
 /* [method, path pattern, handler(env, request, ctx, params, url)]. :name matches one path segment. */
 const ROUTES = [
   ["GET", "/api/health", () => json({ok: true, app: "capsule"})],
+  ["GET", "/api/weather", (env, req, ctx, p, url) => getWeather(env, req, ctx, url)],
+  ["GET", "/api/place", (env, req, ctx, p, url) => getPlace(env, req, ctx, url)],
   ["GET", "/api/me", (env, req, ctx) => auth.me(env, req, ctx)],
   ["PATCH", "/api/me", (env, req, ctx) => patchMe(env, req, ctx)],
   ["DELETE", "/api/me", (env, req, ctx) => deleteMe(env, req, ctx)],
