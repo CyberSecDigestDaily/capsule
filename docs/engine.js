@@ -693,7 +693,16 @@ export function cleanProfile(p) {
     const v = [...new Set(String(p[k] || "").split("|").filter(x => list.includes(x)))];
     if (v.length) out[k] = v.join("|");
   }
+  // The town your weather comes from, if you picked one: "lat,lon|Name", to a tenth of a degree (about 10 km).
+  const pl = placeOf(p.place);
+  if (pl) out.place = `${pl.lat},${pl.lon}|${pl.name}`;
   return out;
+}
+export function placeOf(v) {
+  const m = /^(-?\d{1,2}(?:\.\d)?),(-?\d{1,3}(?:\.\d)?)\|([\p{L}\p{M}0-9 .,'’()-]{1,60})$/u.exec(String(v || ""));
+  if (!m) return null;
+  const lat = Number(m[1]), lon = Number(m[2]);
+  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? {lat, lon, name: m[3].trim()} : null;
 }
 const pset = v => new Set(String(v || "").split("|").filter(Boolean));
 const AVOID = {wool: ["f:wool", "f:lambswool"], synthetic: ["f:nylon", "f:acrylic"], acrylic: ["f:acrylic"], linen: ["f:linen"],
