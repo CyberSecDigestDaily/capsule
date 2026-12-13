@@ -635,7 +635,7 @@ footer .links { display: flex; gap: 18px; }
 .addown select { background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: 9px 10px; }
 .addown .textin { flex: 1 1 200px; width: auto; }
 
-/* the six questions */
+/* the questions for new people */
 .quiz h3 { font-stretch: 112%; font-size: 20px; margin-bottom: 4px; }
 .quiz .plabel { margin: 14px 0 6px; font-size: 13px; font-weight: 650; }
 .quiz .chips.wrap { gap: 6px; }
@@ -665,3 +665,45 @@ footer .links { display: flex; gap: 18px; }
 .legal { max-width: 760px; }
 .legal .panel p, .legal .panel li { font-size: 15px; color: var(--ink); max-width: 68ch; }
 .legal .panel ul { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+
+/* The questions for anyone: who you shop for, styles with a few words each, height. */
+.sheet .pkwhere.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sheet .pkwhere.three button { text-align: center; padding: 14px 8px; }
+.sheet .pkwhere.three button[aria-checked="true"] { background: var(--ink); color: var(--bg); }
+.sheet .pkwhere.three button[aria-checked="true"] b::before { content: none; }
+.sheet .pkwhere.styles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pkwhere button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.pkwhere button[aria-pressed="true"] b::before { content: "✓ "; color: var(--olive); }
+.quiz .in select, .quiz .in input[type="text"] { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid var(--rule);
+  border-radius: 8px; background: var(--surface); color: var(--ink); }
+.quiz .btn[disabled] { opacity: .45; cursor: not-allowed; }
+.welcome .plabel { margin: 12px 0 0; font-size: 13px; font-weight: 650; color: var(--ink); }
+.tdone .chips.center { justify-content: center; }
+.tdone .sub3 { margin: 16px 0 6px; }
+@media (max-width: 359px) { .sheet .pkwhere.styles { grid-template-columns: minmax(0, 1fr); } }
+
+/* Your day: three tiles at the top of For you (v8). */
+.day { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 360px)); gap: 14px; margin: 6px 0 22px; }
+.dtile { display: grid; grid-template-rows: auto 1fr auto; gap: 8px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 12px;
+  text-decoration: none; color: var(--ink); min-width: 0; }
+.dtile:hover { border-color: var(--ink); }
+.dtile .dk { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+.dtile .dpics { display: grid; grid-template-columns: repeat(3, 84px); gap: 6px; }
+.dtile .dpics.one { grid-template-columns: 84px; }
+.dtile .tile { aspect-ratio: 4 / 5; border-radius: 6px; }
+.dtile .tile img { padding: 6%; }
+.dtile .dv { margin: 0; font-size: 13px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 760px) {
+  .day { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-right: calc(-1 * var(--pad)); padding-right: var(--pad); }
+  .day::-webkit-scrollbar { display: none; }
+  .dtile { scroll-snap-align: start; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 12px; }
+  .dtile .dk { grid-column: 1 / -1; }
+  .dtile .dpics, .dtile .dpics.one { grid-template-columns: 1fr; grid-row: 2; }
+  .dtile .dpics .tile:nth-child(n+2) { display: none; }
+}
+/* Where else to buy a piece, in the drawer. */
+.wheres { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.wheres a { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--rule); text-decoration: none; color: var(--ink); font-size: 14px; }
+.wheres .w-col { color: var(--muted); font-size: 13px; }
+.wheres .w-pr small { color: var(--sale); font-weight: 650; }
+.wheres .w-pr.red { color: var(--sale); }

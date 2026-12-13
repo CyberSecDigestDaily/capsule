@@ -18,7 +18,8 @@
   "clog": "Clogs & slippers",
   "cap": "Caps",
   "shorts": "Shorts",
-  "shoe": "Smart shoes"
+  "shoe": "Smart shoes",
+  "beanie": "Beanies"
  },
  "staples": [
   {
@@ -91,6 +92,18 @@
    "id": "s13",
    "name": "Birkenstock Boston or slippers",
    "role": "clog"
+  },
+  {
+   "id": "s14",
+   "name": "Blundstone 584, rustic brown",
+   "role": "boot",
+   "owned": true
+  },
+  {
+   "id": "s15",
+   "name": "Uniqlo HEATTECH ribbed beanie, beige",
+   "role": "beanie",
+   "owned": true
   }
  ],
  "formulas": [
@@ -118,7 +131,8 @@
      "roles": [
       "tee",
       "shirt"
-     ]
+     ],
+     "under": true
     },
     {
      "label": "Shoes",
@@ -134,7 +148,8 @@
       "jacket"
      ],
      "optional": true,
-     "season": "winter"
+     "season": "winter",
+     "needIn": "winter"
     }
    ]
   },
@@ -178,7 +193,8 @@
       "jacket"
      ],
      "optional": true,
-     "season": "winter"
+     "season": "winter",
+     "needIn": "winter"
     }
    ]
   },
@@ -222,7 +238,8 @@
       "jacket",
       "overshirt"
      ],
-     "optional": true
+     "optional": true,
+     "needIn": "winter"
     }
    ]
   },
@@ -235,6 +252,11 @@
      "label": "Jacket",
      "roles": [
       "jacket"
+     ],
+     "want": [
+      "det:waterproof",
+      "f:waxed",
+      "st:outdoor"
      ]
     },
     {
@@ -256,8 +278,17 @@
      "label": "Trainers or boots",
      "roles": [
       "trainer",
-      "boot"
+      "boot",
+      "wallabee"
      ]
+    },
+    {
+     "label": "Beanie",
+     "roles": [
+      "beanie"
+     ],
+     "optional": true,
+     "season": "winter"
     }
    ]
   },

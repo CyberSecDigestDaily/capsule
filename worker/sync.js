@@ -6,11 +6,10 @@ import {HttpError} from "./util.js";
 import {json, readJSON, requireSession} from "./http.js";
 import {rateLimit} from "./db.js";
 import {cleanEntry, cleanCfg, cleanPatch, cleanBrief, ITEM_KEY, bad} from "./validate.js";
-import {applyCfgPatch, mergeEntry} from "../docs/engine.js";
+import {applyCfgPatch, mergeEntry, ENTRY_KEYS} from "../docs/engine.js";
 
-/* The parts of an entry that decide whether a write changes anything. */
-const SAME = ["s", "et", "more", "save", "pricey", "own", "bought", "why", "wins", "losses", "open", "view", "linger", "shownTotal", "shown", "sd", "cool", "lp"];
-const sig = e => e ? JSON.stringify(SAME.map(k => e[k] === undefined ? null : e[k])) + (e.f ? "f" : "") : "";
+/* The parts of an entry that decide whether a write changes anything (the same list every device uses). */
+const sig = e => e ? JSON.stringify(ENTRY_KEYS.map(k => e[k] === undefined ? null : e[k])) + (e.f ? "f" : "") : "";
 
 const MAX_BATCH = 2000, MAX_ENTRIES = 20000;
 

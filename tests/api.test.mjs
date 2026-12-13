@@ -117,6 +117,20 @@ const zz = r.data.entries["example.com/products/z"];
 ok(zz && zz.s === "nope" && zz.why && zz.why[0] === "colour" && zz.shownTotal === 4 && zz.open === 1, "a quiet update from another device can't undo it", zz);
 r = await phone.post("/api/state", {since: 0, entries: {"example.com/products/z": {t: new Date(Date.now() + 1000).toISOString(), et: new Date(Date.now() + 1000).toISOString()}}});
 ok(!r.data.entries["example.com/products/z"].s, "but a newer deliberate undo does", r.data.entries["example.com/products/z"]);
+// The Dec 2026 sync loop: the server had a piece seen this morning at £99.95; the phone tapped "too pricey" at £69.97 the
+// same day. The server kept its own price, the phone kept its own, and they passed it back and forth for ever.
+{
+  const K = "example.com/products/loop", seenAt = new Date(Date.now() - 7200000).toISOString(), tap = new Date(Date.now() - 60000).toISOString();
+  await phone.post("/api/state", {since: 0, entries: {[K]: {t: seenAt, sd: "2026-12-13", st: seenAt, shownTotal: 2, shown: 2, lp: 99.95}}});
+  const before = (await phone.get("/api/state?since=0")).data.rev;
+  r = await phone.post("/api/state", {since: before, entries: {[K]: {t: tap, et: tap, pricey: 1, sd: "2026-12-13", st: tap, shownTotal: 2, shown: 2, lp: 69.97, cool: "2027-01-12"}}});
+  const got = r.data.entries[K];
+  ok(got && got.lp === 69.97 && got.cool === "2027-01-12" && got.pricey === 1 && got.st === tap, "a same-day 'too pricey' keeps its price and rest on the server", got);
+  // The phone sends exactly what came back: nothing changes and no new revision (no ping-pong).
+  const rev2 = r.data.rev;
+  r = await phone.post("/api/state", {since: rev2, entries: {[K]: got}});
+  ok(r.data.rev === rev2 && !r.data.entries[K], "sending the agreed copy back changes nothing", {rev: r.data.rev, rev2, e: r.data.entries[K]});
+}
 r = await phone.post("/api/state", {since: 0, cfgPatch: {"closet.cab12cd": "chino|navy|Navy chinos", "closet.cbad999": "rocket|navy|x", "closet.cxyz123": "tee|neon|<b>tee</b>", "closet.c11aa22": "boot|brown|Docs <script>"}});
 ok(r.data.cfg.closet && r.data.cfg.closet.cab12cd === "chino|navy|Navy chinos" && !r.data.cfg.closet.cbad999 && !r.data.cfg.closet.cxyz123, "wardrobe items saved; unknown kinds and colours dropped", r.data.cfg.closet);
 ok(r.data.cfg.closet.c11aa22 === "boot|brown|Docs script", "names can't carry markup", r.data.cfg.closet.c11aa22);
@@ -197,10 +211,15 @@ const inv3 = r.data.code;
 r = await phone.get("/api/invites");
 ok(r.status === 200 && r.data.invites.length === 2 && r.data.invites.every(x => /^[0-9a-f]{16}$/.test(x.id) && !x.used && !("code" in x)), "listed by fingerprint, never the code", r.data);
 const friend = new Device("friend"), fkey = new SoftAuthenticator(-7);
-r = await signUp(friend, fkey, "pal", inv2, {colours: {navy: "love"}, cuts_no: ["boxy", "rocket"], contexts: ["office"]});
+r = await signUp(friend, fkey, "pal", inv2, {v: 2, dept: ["w", "x", "m", "w"], colours: {navy: "love"}, cuts_no: ["boxy", "rocket", "bodycon"], contexts: ["office"],
+  sizes: {dress: "10", wtop: "S", shoe: "UK 5", evil: "<b>"}, styles: ["alt", "party"], brands_love: ["Oh Polly"]});
 ok(r.status === 200 && r.data.user && r.data.user.owner === false, "a friend joins with it, as a member, not an owner", r.data);
 r = await friend.get("/api/state?since=0");
-ok(r.data.brief && r.data.brief.cuts_no && r.data.brief.cuts_no.join() === "boxy" && r.data.brief.contexts[0] === "office", "their own brief from the six questions", r.data.brief);
+ok(r.data.brief && r.data.brief.cuts_no && r.data.brief.cuts_no.join() === "boxy,bodycon" && r.data.brief.contexts[0] === "office", "their own brief from the questions", r.data.brief);
+ok(r.data.brief.v === 2 && r.data.brief.dept.join() === "w,m" && r.data.brief.sizes.dress === "10" && r.data.brief.sizes.wtop === "S" && !("evil" in r.data.brief.sizes),
+  "a v2 brief keeps who they shop for and womenswear sizes (and nothing else)", r.data.brief);
+r = await friend.post("/api/state", {since: 0, cfgPatch: {"profile.dress": 10, "profile.wtop": "S", "profile.height": 157, "profile.junk": 1}});
+ok(r.data.cfg.profile.dress === 10 && r.data.cfg.profile.wtop === "S" && r.data.cfg.profile.height === 157 && !("junk" in r.data.cfg.profile), "dress size and letters in About you", r.data.cfg.profile);
 r = await signUp(stranger, new SoftAuthenticator(-7), "again", inv2);
 ok(r.status === 403, "each invite works once");
 r = await friend.post("/api/invites");

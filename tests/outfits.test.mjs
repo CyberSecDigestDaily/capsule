@@ -107,10 +107,65 @@ t("today's look: a weekday picks the office if you dress for it", () => {
   assert.equal(today.occasion.id, "office");
   assert.equal(today.look.mode, "own");
 });
+t("each occasion gets pieces that suit it: no hoodie or fleece at the office, no jeans or boots on the sofa", () => {
+  const P = (id, role, colour, extra = []) => ({slot: {label: role, roles: [role]}, c: {id, role, colour, traits: ["c:" + colour, "r:" + role, ...extra], value: 1, owned: true}});
+  const smart = O.judge([P("a", "chino", "stone"), P("b", "knit", "navy", ["f:merino"]), P("c", "boot", "brown", ["f:suede"])], office);
+  const sporty = O.judge([P("a", "chino", "stone"), P("b", "hoodie", "navy", ["det:hood"]), P("c", "trainer", "white", ["det:chunky"])], office);
+  assert.ok(smart.s > sporty.s + 2, `${smart.s} vs ${sporty.s}`);
+  assert.ok(smart.notes[0] && /office-smart/.test(smart.notes[0]), smart.notes.join(" | "));
+  assert.ok(!sporty.notes.some(n => /office/.test(n)), "no occasion note when the look doesn't suit it");
+  const lounge = O.DEFAULT_FORMULAS.find(f => f.id === "lounge");
+  const soft = O.judge([P("a", "hoodie", "grey", ["det:hood", "f:jersey"]), P("b", "jogger", "charcoal", ["f:jersey"]), P("c", "clog", "taupe", ["f:suede"])], lounge);
+  const stiff = O.judge([P("a", "hoodie", "grey", ["det:hood"]), P("b", "jeans", "indigo", ["f:denim"]), P("c", "boot", "brown", ["f:leather"])], lounge);
+  assert.ok(soft.s > stiff.s + 1, `${soft.s} vs ${stiff.s}`);
+  assert.ok(O.formality({role: "shoe", traits: []}) > O.formality({role: "trainer", traits: ["det:chunky"]}) + 2);
+});
+t("winter: the coat you own goes into the look; without one, a fresh look adds one", () => {
+  const owned = [O.ownedPiece({id: "s1", role: "chino", name: "Chinos, navy"}), O.ownedPiece({id: "s2", role: "knit", name: "Merino crew, grey"}),
+    O.ownedPiece({id: "s3", role: "tee", name: "Plain tee, white"}), O.ownedPiece({id: "s4", role: "boot", name: "Dr. Martens, brushed brown leather"}),
+    O.ownedPiece({id: "s5", role: "jacket", name: "Barbour Ashby waxed jacket, olive"})];
+  const own = O.buildLooks(shop, owned, [office], {now: NOW, seed: "w"})[0].looks.find(l => l.mode === "own");
+  assert.ok(own && own.pieces.some(p => p.c.role === "jacket"), "Wear it now has the coat");
+  const fresh = O.buildLooks(shop, [], [office], {now: NOW, seed: "w"})[0].looks[0];
+  assert.ok(fresh.pieces.some(p => p.c.role === "jacket"), "a fresh winter look has a coat");
+  const june = O.buildLooks(shop, [], [office], {now: Date.parse("2026-06-15T12:00:00Z"), seed: "w"})[0].looks[0];
+  assert.ok(!june.pieces.some(p => p.c.role === "jacket"), "no coat in June");
+});
 t("occasions from the brief's answers", () => {
   const ids = O.occasionsFor({contexts: ["office", "outdoor & photography", "lounging"]}).map(f => f.id);
   assert.deepEqual(ids, ["office", "outdoor", "lounge"]);
   assert.equal(O.occasionsFor({}).length, O.DEFAULT_FORMULAS.length);
+});
+
+
+console.log("\nWomenswear and both");
+t("occasions follow the brief: womenswear gets going out and dress-or-separates looks", () => {
+  const w = O.formulasFor({v: 2, dept: ["w"], contexts: ["everyday", "party"]});
+  assert.deepEqual(w.map(f => f.id), ["everyday", "date", "party"]);
+  assert.ok(w.find(f => f.id === "party").alt.length >= 1);
+  assert.deepEqual(O.formulasFor({v: 2, dept: ["m"], contexts: ["office"]}).map(f => f.id), ["office"]);
+  assert.equal(O.formulasFor({}).length, O.DEFAULT_FORMULAS.length, "no brief: the menswear occasions");
+});
+t("a night out from a dress or from separates, whichever is better; all black is a look", () => {
+  const party = O.W_FORMULAS.find(f => f.id === "party");
+  const ranked = [piece("Sequin Mini Dress, black", "dress", {s: 2.2, raw: {g: "w"}}), piece("Strappy Heels, black", "heel", {c: "Footwear", raw: {g: "w"}}),
+    piece("Lace Corset Top, burgundy", "top", {s: 0.4, raw: {g: "w"}}), piece("Satin Mini Skirt, mustard", "skirt", {s: 0.2, raw: {g: "w"}})];
+  const res = O.buildLooks(ranked, [], [party], {now: NOW, seed: "x"});
+  const look = res[0].looks[0];
+  assert.ok(look, "a look");
+  const roles = look.pieces.map(p => p.c.role).sort();
+  assert.deepEqual(roles, ["dress", "heel"], roles.join());
+  assert.ok(look.notes.includes("All black"), look.notes.join(" | "));
+});
+t("owned womenswear counts: a dress you own completes the everyday look with one new piece", () => {
+  const everyday = O.W_FORMULAS.find(f => f.id === "everyday");
+  const owned = [O.ownedPiece({id: "c1", role: "dress", name: "Navy midi dress", colour: "navy"})];
+  const ranked = [piece("Leather Chelsea Boots, brown", "boot", {c: "Footwear"}), piece("Crew Tee, white", "tee"), piece("Straight Jeans, indigo", "jeans")];
+  const res = O.buildLooks(ranked, owned, [everyday], {now: NOW, seed: "y"});
+  const few = res[0].looks.find(l => l.mode === "few");
+  assert.ok(few && few.buys === 1 && few.pieces.some(p => p.c.owned && p.c.role === "dress"), JSON.stringify(res[0].looks.map(l => [l.mode, l.buys])));
+  const gaps = E.outfitGaps([everyday], [{role: "dress"}, {role: "boot"}]);
+  assert.equal(gaps.ready, 1, "a dress and boots make the everyday look");
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);
