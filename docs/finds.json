@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T06:15:54.568281Z",
+ "generated": "2026-12-14T12:15:54.940918Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -54,7 +54,7 @@
    "store": "Route One",
    "image": "https://cdn.shopify.com/s/files/1/0274/4293/7933/files/001184050.jpg?v=1753802126",
    "price_now": 59.95,
-   "in_stock": true,
+   "in_stock": false,
    "discount_pct": 33,
    "was": 89.95,
    "verified": "2026-12-14",
