@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T12:15:54.940918Z",
+ "generated": "2026-12-14T18:15:57.269223Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -38,6 +38,25 @@
    "score": 40.3,
    "role": "boot",
    "why": "40% off at Walk London · UK 10 in stock · brown · footwear"
+  },
+  {
+   "key": "walklondonshoes.co.uk/hopper-chelsea-boot-brown-suede",
+   "first_seen": "2026-12-14",
+   "store": "Walk London",
+   "brand": "Walk London",
+   "name": "Hopper Chelsea Boot",
+   "image": "https://cdn.shopify.com/s/files/1/0252/3276/9072/files/hopper-chelsea-boot-3583570.jpg?v=1787710587",
+   "url": "https://walklondonshoes.co.uk/products/hopper-chelsea-boot-brown-suede",
+   "category": "Footwear",
+   "price": 105.0,
+   "was": 150.0,
+   "discount_pct": 30,
+   "size": "UK 10",
+   "colour": "brown",
+   "tier": "deal",
+   "score": 30.5,
+   "role": "boot",
+   "why": "30% off at Walk London · UK 10 in stock · brown · footwear"
   }
  ],
  "picks": [
