@@ -24,6 +24,7 @@
     "REVIEW_HASHES": ""
     // ORIGIN and RP_ID are unset: the Worker uses the address it is served on. Set both when a custom domain arrives.
   },
-  "triggers": {"crons": ["17 3 * * *"]},
+  // Every 15 minutes: price-drop alerts in the day, the tidy-up at 03:00 UTC (one schedule keeps within the free plan).
+  "triggers": {"crons": ["*/15 * * * *"]},
   "observability": {"enabled": true, "logs": {"invocation_logs": false}}
 }

@@ -10,6 +10,7 @@ import {getState, postState} from "./sync.js";
 import {patchMe, deleteMe, exportMe, myNotes} from "./account.js";
 import {getReview, postNote} from "./review.js";
 import {getWeather, getPlace} from "./weather.js";
+import * as push from "./push.js";
 
 /* [method, path pattern, handler(env, request, ctx, params, url)]. :name matches one path segment. */
 const ROUTES = [
@@ -41,6 +42,11 @@ const ROUTES = [
   ["GET", "/api/invites", (env, req, ctx) => auth.listInvites(env, req, ctx)],
   ["POST", "/api/invites", (env, req, ctx) => auth.createInvite(env, req, ctx)],
   ["DELETE", "/api/invites/:id", (env, req, ctx, p) => auth.revokeInvite(env, req, ctx, p.id)],
+  ["GET", "/api/push/key", env => push.getKey(env)],
+  ["GET", "/api/push/sub", (env, req, ctx) => push.listSubs(env, req, ctx)],
+  ["POST", "/api/push/sub", (env, req, ctx) => push.addSub(env, req, ctx)],
+  ["DELETE", "/api/push/sub", (env, req, ctx) => push.removeSub(env, req, ctx)],
+  ["POST", "/api/push/test", (env, req, ctx) => push.testPush(env, req, ctx)],
   ["GET", "/api/state", (env, req, ctx, p, url) => getState(env, req, ctx, url)],
   ["POST", "/api/state", (env, req, ctx) => postState(env, req, ctx)],
   ["GET", "/api/review", (env, req) => getReview(env, req)],
@@ -88,7 +94,12 @@ export default {
     return (res.headers.get("Content-Type") || "").startsWith("text/html") && url.pathname !== "/drop.html" ? withHeaders(res, "page") : res;
   },
 
+  /* One schedule, every 15 minutes: the nightly tidy-up at 03:00 UTC, and price-drop alerts through the day (07:00–21:59
+     UTC), each run taking the few people not yet checked against the latest prices. */
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(cleanup(env));
+    const at = new Date(event.scheduledTime || Date.now()), h = at.getUTCHours();
+    if (h === 3 && at.getUTCMinutes() < 15) ctx.waitUntil(cleanup(env));
+    if (h >= 7 && h <= 21) ctx.waitUntil(ensureSchema(env).then(() => push.checkDrops(env))
+      .then(r => { if (r.sent) console.log("price-drop alerts", JSON.stringify(r)); }, e => console.error("price-drop alerts failed", e && e.message)));
   }
 };

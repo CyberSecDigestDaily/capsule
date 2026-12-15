@@ -18,3 +18,7 @@
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+# The alerts service worker: always check for a newer copy.
+/sw.js
+  Cache-Control: no-cache

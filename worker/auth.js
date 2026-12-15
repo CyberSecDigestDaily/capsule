@@ -50,7 +50,7 @@ function creationOptions(env, request, userId, handle, challenge, exclude, where
   const sel = {residentKey: "required", requireResidentKey: true, userVerification: "required"};
   if (w.authenticatorAttachment) sel.authenticatorAttachment = w.authenticatorAttachment;
   const o = {
-    rp: {id: rpId(env, request), name: "Capsule"},
+    rp: {id: rpId(env, request), name: "Next Piece"},
     user: {id: userId, name: handle, displayName: handle},
     challenge,
     pubKeyCredParams: ALGS.map(alg => ({type: "public-key", alg})),
@@ -83,7 +83,7 @@ const inviteList = env => String(env.INVITE_HASHES || "").split(",").map(s => s.
    and it hasn't been used. Returns {hash, owner}. Only the configured owner invite ever makes an owner. */
 async function checkInvite(env, raw) {
   const code = String(raw || "").trim();
-  const generic = new HttpError(403, "invite_needed", "Capsule is invite-only for now. That invite isn't valid, has run out or has been used.");
+  const generic = new HttpError(403, "invite_needed", "Next Piece is invite-only for now. That invite isn't valid, has run out or has been used.");
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(code)) throw generic;
   const hash = await sha256hex("inv:" + code);
   if (!inviteList(env).includes(hash)) {

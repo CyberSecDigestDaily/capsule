@@ -67,7 +67,7 @@ export function checkOrigin(request, env, path) {
   // Only the review's own endpoints take a bearer key; everywhere else a bearer header buys nothing.
   if (/^\/api\/review(\/|$)/.test(path || "") && (request.headers.get("Authorization") || "").startsWith("Bearer ")) return;
   const origin = request.headers.get("Origin");
-  if (!origin || !allowedOrigins(env, request).includes(origin)) throw new HttpError(403, "bad_origin", "Requests must come from Capsule itself.");
+  if (!origin || !allowedOrigins(env, request).includes(origin)) throw new HttpError(403, "bad_origin", "Requests must come from Next Piece itself.");
 }
 
 export async function readJSON(request, maxBytes = 64 * 1024) {

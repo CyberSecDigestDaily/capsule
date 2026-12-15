@@ -56,6 +56,54 @@ t("a shop that won't deliver where you are sinks the piece, but its match stays 
   const a = E.score(m, it, {}), b = E.score(m, it, {noShip: new Set(["Far Shop"])});
   assert.ok(b.s < a.s - 1 && b.pct === a.pct, JSON.stringify({a: a.s, b: b.s}));
 });
+t("the photo check: its traits join the piece, its colour replaces the title's, and anything off-list is dropped", () => {
+  const it = pool({n: "Crew Knit, Stone", r: "knit", vi: ["c:olive", "x:fairisle", "st:outdoor", "bogus:thing", "c:not-a-colour"]});
+  assert.deepEqual(it.vision, ["c:olive", "x:fairisle", "st:outdoor"]);
+  assert.ok(it.traits.includes("c:olive") && !it.traits.includes("c:stone"), "the photo's colour wins");
+  assert.ok(it.traits.includes("x:fairisle") && it.traits.includes("st:outdoor"));
+  const owner = E.makeModel({brief: {v: 1, rubric: true}, entries: {}});
+  const graphic = pool({n: "Woodburn Full-Zip Knitted Jumper", r: "knit", vi: ["x:graphic"]});
+  assert.match(String(E.hiddenWhy(owner, graphic)), /^graphic/, "a graphic only the photo shows is hidden for the owner");
+  assert.equal(pool({n: "Plain Crew, Navy", r: "knit"}).vision, null, "not looked at yet");
+});
+t("looks like what you liked: a close piece says which one, scores higher, and never matches itself", () => {
+  const liked = pool({u: "https://shop.example/products/liked", b: "Universal Works", n: "Lambswool Waffle Crew, Olive", r: "knit", t: "lambswool waffle"});
+  const entries = {[liked.key]: {t: "2026-12-01T10:00:00Z", et: "2026-12-01T10:00:00Z", s: "love", f: E.snapshot(liked)}};
+  const m = E.makeModel({brief: {v: 2}, entries});
+  const near = pool({u: "https://other.example/products/near", b: "Universal Works", n: "Waffle Lambswool Crew, Olive", r: "knit", t: "lambswool waffle"});
+  const far = pool({u: "https://other.example/products/far", b: "Stussy", n: "Graphic Hoodie, Pink", r: "hoodie", t: "graphic"});
+  const sc = E.score(m, near, {});
+  assert.ok(sc.vibe && sc.vibe.sim >= E.VIBE_MIN && sc.vibe.like.key === liked.key, JSON.stringify(sc.vibe));
+  assert.match(E.why(m, near, sc), /close to the Universal Works lambswool waffle crew you loved/);
+  assert.ok(sc.adj.some(a => a[0] === "vibe" && a[1] > 0));
+  assert.equal(E.score(m, far, {}).vibe, null);
+  assert.equal(E.vibeOf(m, liked), null, "not itself");
+  const none = E.makeModel({brief: {v: 2}, entries: {}});
+  assert.ok(sc.pct > E.score(none, near, {}).pct, "it counts towards the match");
+});
+t("sleeves: the shop's measurement in your size against your Sleeve setting, all in back-of-neck terms", () => {
+  const knit = pool({n: "Merino Crew, Navy", r: "knit", sl: {M: 63, L: 64.5, XL: 66, bad: 9}});
+  assert.deepEqual(knit.sleeves, {M: 63, L: 64.5, XL: 66});
+  const sizes = {top: "L", outer: "XL"};
+  // Measured from the shoulder seam: 64.5 + 23 for the shoulder = about 88 from the back of the neck.
+  const short = E.sleeveCheck(knit, {reach: 92}, sizes);
+  assert.ok(short && short.short && short.size === "L" && short.have === 88 && short.need === 92 && short.approx, JSON.stringify(short));
+  assert.ok(!E.sleeveCheck(knit, {reach: 90}, sizes).short, "within the margin for a converted measurement");
+  const guess = E.sleeveCheck(knit, {profile: {height: 183, build: "athletic|tall"}}, sizes);
+  assert.ok(guess && guess.approx && guess.need === 92, "a guess from height, longer for long arms: " + JSON.stringify(guess));
+  assert.equal(E.sleeveCheck(knit, {profile: {}}, sizes), null, "nothing to go on");
+  const cb = pool({n: "Field Jacket, Olive", r: "jacket", sl: {XL: 90}, slm: "cb"});
+  const c = E.sleeveCheck(cb, {reach: 92}, sizes);
+  assert.ok(c && c.size === "XL" && c.have === 90 && !c.approx && c.short, "jackets use your jacket size; centre-back measurements as they are");
+  assert.ok(!E.sleeveCheck(cb, {reach: 91}, sizes).short, "a measured sleeve within 1.5 cm is fine");
+  assert.equal(E.sleeveCheck(pool({n: "Tee", r: "tee", sl: {L: 22}}), {reach: 92}, sizes), null, "short sleeves don't count");
+  const m = E.makeModel({brief: {v: 2}, entries: {}, cfg: {reach: 92}});
+  assert.equal(m.reach, 92);
+  assert.equal(E.makeModel({brief: {v: 2, reach_cm: 91}, entries: {}, cfg: {}}).reach, 91, "the brief's sleeve when none is set");
+  const sc = E.score(m, knit, {sizes});
+  assert.ok(sc.sleeve && sc.adj.some(a => a[0] === "sleeve" && a[1] < 0), "a short sleeve costs match");
+  assert.match(E.why(m, knit, sc), /sleeve about 4cm short for you in L/);
+});
 t("washed finish and texture are read", () => {
   const it = pool({n: "Garment Dyed Waffle Henley, black", r: "tee"});
   assert.ok(it.traits.includes("w:washed") && it.traits.includes("x:waffle") && it.traits.includes("c:black"));

@@ -213,6 +213,12 @@ const SEASON = {
     "knit", "jumper", "cardigan", "boot", "boots", "lambswool", "merino", "beanie", "scarf", "gloves", "parka", "padded", "puffer", "insulated"],
   summer: ["linen", "shorts", "short", "sandal", "sandals", "birkenstock", "swim", "seersucker", "short sleeve", "short-sleeve", "camp collar", "board short"]
 };
+/* What Claude's daily photo check can record about a piece (vision.json → the pool's "vi"): what the photo shows that
+   the title doesn't say. The same names as the traits read from text, so taste learnt from either applies to both. */
+export const VISION = new Set([
+  ...Object.keys(COLOURS).map(k => "c:" + k), ...Object.keys(TEXTURES).map(k => "x:" + k), ...Object.keys(FABRICS).map(k => "f:" + k),
+  ...Object.keys(FITS).map(k => "fit:" + k), ...Object.keys(DETAILS).map(k => "det:" + k), "det:chunky", "det:classic",
+  ...Object.keys(STYLE_WORDS).map(k => "st:" + k), "sea:winter", "sea:summer", "w:washed"]);
 // Brand aliases: one slug per brand however the shop spells it.
 const BRAND_ALIAS = [
   [/^levi'?s.*/, "levis"], [/^adidas.*/, "adidas"], [/^nike.*/, "nike"], [/^carhartt.*/, "carhartt"], [/^new balance.*/, "new balance"],
@@ -395,7 +401,10 @@ export function normItem(raw, kind) {
       // Department (menswear unless the shop said womenswear or unisex), and the owner's house flags (his view only).
       dept: r.g === "w" || r.g === "u" ? r.g : "m", house: Array.isArray(r.h) ? r.h.map(String).filter(h => HOUSE.has(h)) : [],
       // Price watch: the lowest and highest prices seen (only when they differ from today's) since ps.
-      lo: N(r.lo), hi: N(r.hi), ps: /^\d{4}-\d{2}-\d{2}$/.test(String(r.ps || "")) ? r.ps : null};
+      lo: N(r.lo), hi: N(r.hi), ps: /^\d{4}-\d{2}-\d{2}$/.test(String(r.ps || "")) ? r.ps : null,
+      // Claude's photo check (null: not looked at yet) and the shop's sleeve measurements per size, in cm.
+      vision: Array.isArray(r.vi) ? r.vi.map(String).filter(t => VISION.has(t)).slice(0, 24) : null,
+      sleeves: sleevesOf(r.sl), sleeveFrom: r.slm === "cb" ? "cb" : "shoulder"};
   } else if (kind === "watch") {
     it = {kind, id: r.id, url: r.url, brand: r.brand, name: r.name, store: r.store, category: r.category, role: r.role,
       price: r.price ?? r.last_price ?? r.last_seen_price ?? null, was: r.was || null, disc: r.discount_pct || 0, image: r.image,
@@ -424,10 +433,48 @@ export function normItem(raw, kind) {
   it.role = refineRole(it.role, it.name);
   it.category = it.category || ROLE_CATEGORY[it.role] || "Other";
   it.traits = traitsOf(it);
+  if (it.vision && it.vision.length) {
+    // The photo wins where it's sure: its colour replaces the one read from the title; its other traits join in.
+    const tr = it.vision.some(t => t.startsWith("c:")) ? it.traits.filter(t => !t.startsWith("c:")) : it.traits.slice();
+    for (const t of it.vision) if (!tr.includes(t)) tr.push(t);
+    it.traits = tr;
+  }
   it.fam = familyOf(it.brand, it.name, it.role, it.url);
   it.pid = pidOf(it.url);
   it.img = imgOf(it.image);
   return it;
+}
+
+/* A shop's sleeve measurements, {size: cm}, kept only when they're plausible (35-110 cm). */
+function sleevesOf(v) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const out = {};
+  for (const [k, x] of Object.entries(v)) {
+    const n = Number(x);
+    if (/^[A-Z0-9]{1,5}$/.test(k) && isFinite(n) && n >= 35 && n <= 110) out[k] = Math.round(n * 10) / 10;
+  }
+  return Object.keys(out).length ? out : null;
+}
+// Tops whose sleeves matter (a tee's short sleeve doesn't).
+const SLEEVED = new Set(["shirt", "overshirt", "jacket", "fleece", "knit", "cardigan", "sweat", "hoodie"]);
+// A sleeve measured from the shoulder seam leaves out half the shoulders: about this much less than centre back to cuff.
+const CB_EXTRA = 23;
+/* Does this piece's sleeve reach your wrist in your size? Everything is in centre-back terms (the bone at the base of the
+   back of your neck, over the shoulder, to the wrist), like the Sleeve setting in About you. who: {reach, profile}; with
+   no Sleeve set it's a guess from your height (longer with "Long arms and legs"). Returns {size, have, need, short, approx}
+   or null when it can't tell. */
+export function sleeveCheck(it, who, sizes) {
+  if (!it || !it.sleeves || !SLEEVED.has(it.role)) return null;
+  const w = who || {}, pr = w.profile || {};
+  let need = w.reach || null, guess = false;
+  if (!need && pr.height) { need = Math.round(pr.height * 0.487 + (String(pr.build || "").split("|").includes("tall") ? 3 : 0)); guess = true; }
+  if (!need) return null;
+  const outer = (sizes && sizes.outer) || pr.outer, top = (sizes && sizes.top) || pr.top;
+  const size = (it.role === "jacket" ? [outer, top] : [top]).find(z => z && it.sleeves[z] != null);
+  if (!size) return null;
+  const raw = it.sleeves[size], fromCb = it.sleeveFrom === "cb", have = Math.round(fromCb ? raw : raw + CB_EXTRA);
+  const approx = guess || !fromCb;
+  return {size, have, need, short: have < need - (approx ? 3 : 1.5), approx, raw, from: fromCb ? "cb" : "shoulder"};
 }
 
 /* What the price watch says about a piece's price today: a drop we saw happen, the lowest in the time we've watched, a
@@ -810,6 +857,55 @@ export function learn(entries, opts) {
 
 /* ------------------------------------------------------------------ the model */
 /* traitsFor(key) lets entries without a snapshot (pieces you only scrolled past) still teach while the piece is listed. */
+/* ------------------------------------------------------------------ looks like what you liked */
+// How much each kind of trait says about the look of a piece, when comparing it with the ones you liked.
+const VIBE_W = {st: 1.5, x: 1.2, f: 1.2, c: 1, fit: 1, det: 0.6, w: 0.5, sea: 0.3, b: 0.6};
+const VIBE_SKIP = new Set(["det:zip", "det:crew", "det:button", "det:organic", "det:recycled", "det:pfcfree", "det:madeuk"]);
+const VIBE_GROUP = {tee: "top", shirt: "top", top: "top", overshirt: "mid", knit: "mid", cardigan: "mid", sweat: "mid", hoodie: "mid", fleece: "mid",
+  jacket: "outer", jeans: "bottom", chino: "bottom", trouser: "bottom", jogger: "bottom", shorts: "bottom", skirt: "bottom",
+  dress: "dress", jumpsuit: "dress", trainer: "shoe", boot: "shoe", wallabee: "shoe", clog: "shoe", shoe: "shoe", heel: "shoe", sandal: "shoe",
+  cap: "cap", beanie: "beanie", scarf: "scarf", gloves: "gloves", belt: "belt", bag: "bag"};
+// About one piece in ten clears this against a few dozen likes: close enough to name the piece it resembles.
+export const VIBE_MIN = 0.6;
+function vibeBag(traits) {
+  const bag = new Map();
+  for (const t of traits || []) {
+    const w = VIBE_W[t.slice(0, t.indexOf(":"))];
+    if (w && !VIBE_SKIP.has(t)) bag.set(t, w);
+  }
+  return bag;
+}
+function vibeSim(a, b) {
+  let inter = 0, uni = 0;
+  for (const [t, w] of a) { uni += w; if (b.has(t)) inter += w; }
+  for (const [t, w] of b) if (!a.has(t)) uni += w;
+  return uni ? inter / uni : 0;
+}
+/* The piece you loved or liked that this one looks most like (the same kind of piece: knit with knit, boot with
+   trainer), and how alike they are, 0-1. Not itself, and not another listing or colour of it. */
+export function vibeOf(m, it) {
+  if (!m || !m.likes || !m.likes.length || !it) return null;
+  if (!m.vibeCache) m.vibeCache = new Map();
+  if (m.vibeCache.has(it.key)) return m.vibeCache.get(it.key);
+  const g = VIBE_GROUP[it.role], bag = vibeBag(it.traits);
+  let best = null;
+  if (g && bag.size >= 3) for (const l of m.likes) {
+    if (l.g !== g || l.key === it.key || (it.fam && l.fam === it.fam) || (it.img && l.img === it.img)) continue;
+    const sim = Math.min(1, vibeSim(bag, l.bag) * (l.love ? 1.1 : 1));
+    if (!best || sim > best.sim) best = {sim: Math.round(sim * 100) / 100, like: l};
+  }
+  m.vibeCache.set(it.key, best);
+  return best;
+}
+/* "the Universal Works lambswool crew": how a reason names a piece you liked. */
+export function likeName(l) {
+  const brand = String(l.b || "").trim();
+  let core = String(l.n || "").split(",")[0].trim();
+  if (brand && core.toLowerCase().startsWith(brand.toLowerCase())) core = core.slice(brand.length).trim();
+  core = core.split(/\s+/).slice(0, 4).join(" ").toLowerCase();
+  return `${brand ? brand + " " : ""}${core}`.trim().slice(0, 48);
+}
+
 export function makeModel({brief: brief0, entries, cfg, now, traitsFor}) {
   const c = cfg || {};
   // A "no" means no: it hides the piece everywhere unless you switch your no's to soft on the You tab (they then sink
@@ -838,10 +934,23 @@ export function makeModel({brief: brief0, entries, cfg, now, traitsFor}) {
     const pid = pidOf(e.f.u);
     if (pid && !pids[pid]) pids[pid] = hit;
   }
+  // Pieces you loved or liked, newest first, so a new piece that looks like one of them can say so.
+  const likes = [];
+  for (const [k, e] of Object.entries(entries || {})) {
+    if (!e || !e.f || !Array.isArray(e.f.tr) || (e.s !== "love" && e.s !== "like")) continue;
+    const g = VIBE_GROUP[e.f.r];
+    if (!g) continue;
+    likes.push({key: k, love: e.s === "love", g, b: e.f.b || "", n: e.f.n || "", fam: familyOf(e.f.b, e.f.n, e.f.r, e.f.u), img: imgOf(e.f.i),
+      bag: vibeBag(e.f.tr), t: String(e.et || e.t || "")});
+  }
+  likes.sort((a, b) => (a.t < b.t ? 1 : a.t > b.t ? -1 : 0));
+  if (likes.length > 200) likes.length = 200;
   return {prior: p.prior, hard: p.hard, soft: p.soft, softRules: p.softRules, cats: p.cats, aff: learned.aff, n: learned.n, pins: c.pins || {},
     caps, counts, explore: c.explore ?? (brief && brief.explore) ?? 0.2, entries: entries || {}, brief: p.brief, profile, fams, pids, imgs,
-    now: now || Date.now(), repeatDays: (brief && brief.repeat_days) || 14, dept: p.dept};
+    now: now || Date.now(), repeatDays: (brief && brief.repeat_days) || 14, dept: p.dept, likes,
+    reach: reachOf(c.reach) || reachOf(brief && brief.reach_cm)};
 }
+const reachOf = v => (typeof v === "number" && v >= 70 && v <= 120 ? v : null);
 /* The piece you passed on that hides this one (same photo, same listing, or another colour of it), or null. */
 export function passedTwin(m, it) {
   if (!it || !m) return null;
@@ -953,6 +1062,13 @@ export function score(m, it, ctx) {
   if (it.traits.includes("det:logo")) { const a = affinity(m, "det:logo"); if (a <= -0.5) { const v = Math.max(-1.2, a * 0.8); s += v; adj.push(["logo", v]); } }
   const cap = capFor(it, m.caps);
   if (it.price != null && cap && it.price > cap) { const o = -Math.min(3, (it.price / cap - 1) * 3); s += o; adj.push(["over", o]); }
+  // Looks like something you loved or liked: the closer, the more it counts.
+  const vb = vibeOf(m, it);
+  const vibe = vb && vb.sim >= VIBE_MIN ? vb : null;
+  if (vibe) { const v = Math.round(Math.min(0.45, 0.1 + (vibe.sim - VIBE_MIN) * 1.2) * 100) / 100; s += v; adj.push(["vibe", v]); }
+  // Sleeves that stop short of your wrist (the shop's measurements against yours).
+  const sl = ctx && ctx.sizes ? sleeveCheck(it, m, ctx.sizes) : null;
+  if (sl && sl.short) { const v = -Math.min(0.9, 0.3 + (sl.need - sl.have) * 0.1); s += v; adj.push(["sleeve", v]); }
   // That's the match: how well the piece suits you. What follows only decides where it sits today (a deal, a gap in your
   // outfits, a new arrival), so a discount never inflates the match %.
   const taste = s;
@@ -977,7 +1093,7 @@ export function score(m, it, ctx) {
   // Evidence: how much the model actually knows about this piece's traits (for wildcards and the train deck).
   let known = 0, total = 0;
   for (const t of it.traits) { const g = G[groupOf(t)] ?? 0.3; total += g; known += g * Math.min(1, (m.n[t] || 0) / 3); }
-  return {s, taste, pct: pctOf(taste), parts: parts.sort((a, b) => b[1] - a[1]), adj, certainty: total ? known / total : 0};
+  return {s, taste, pct: pctOf(taste), parts: parts.sort((a, b) => b[1] - a[1]), adj, certainty: total ? known / total : 0, vibe, sleeve: sl};
 }
 export function targetFor(m, role) {
   const k = {tee: "tees", knit: "knits", cardigan: "knits", sweat: "sweats", hoodie: "sweats", fleece: "sweats", overshirt: "overshirts",
@@ -1034,6 +1150,8 @@ const ADJ_LABEL = {gap: "fills a gap", deal: "", new: "new in", pick: "in this w
 /* A short "why this?" line: the traits doing the work, then the context. */
 export function why(m, it, sc, opts) {
   const o = opts || {}, bits = [];
+  if (sc.vibe) bits.push(`close to the ${likeName(sc.vibe.like)} you ${sc.vibe.like.love ? "loved" : "liked"}`);
+  if (sc.sleeve && sc.sleeve.short) bits.push(`sleeve ${sc.sleeve.approx ? "about " : ""}${Math.round(sc.sleeve.need - sc.sleeve.have)}cm short for you in ${sc.sleeve.size}`);
   for (const [t, v] of sc.parts) {
     if (v <= 0.05 || bits.length >= 3) break;
     if (t.startsWith("s:") || t.startsWith("d:") || t.startsWith("p:low")) continue;

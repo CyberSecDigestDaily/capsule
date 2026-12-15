@@ -27,6 +27,7 @@ Optional env SKIP_IF_FRESH_HOURS: exit early when data is newer than this (used 
 fallback schedule once the Cloudflare cron is dispatching on time).
 """
 import datetime as dt
+import html as htmllib
 import http.cookiejar
 import json
 import os
@@ -840,6 +841,84 @@ KEEP_DESC = ["regular fit", "relaxed fit", "slim fit", "classic fit", "straight 
              "fluorocarbon free", "made in england", "made in portugal", "made in scotland", "made in britain", "made in italy",
              "made in japan", "lined", "waterproof", "gore-tex", "lambswool", "merino", "cashmere", "fleece", "linen", "canvas", "twill",
              "ripstop", "moleskin", "selvedge", "loopback", "heavyweight", "midweight", "silver ion", "polygiene", "anti-odour"]
+# Sleeve measurements from a size table in the description, for people with long (or short) arms. Only letter sizes,
+# only rows that name the sleeve; inches become cm; "centre back" measurements are flagged (they include the shoulder).
+SLEEVE_ROLES = {"shirt", "overshirt", "jacket", "fleece", "knit", "cardigan", "sweat", "hoodie"}
+SIZE_WORDS = {"xxs": "XXS", "xs": "XS", "s": "S", "m": "M", "l": "L", "xl": "XL", "xxl": "XXL", "2xl": "XXL", "xxxl": "XXXL", "3xl": "XXXL",
+              "small": "S", "medium": "M", "large": "L", "x-large": "XL", "extra large": "XL", "xx-large": "XXL"}
+CB_WORDS = re.compile(r"centre back|center back|\bcb\b|back neck|from neck|nape")
+
+
+def _num(x):
+    m = re.search(r"\d{1,3}(?:[.,]\d)?", x or "")
+    return float(m.group(0).replace(",", ".")) if m else None
+
+
+def _sleeve_units(vals, context):
+    inch = re.search(r"\binch|\bins?\b|\"", context) and not re.search(r"\bcm\b", context)
+    if inch or (vals and max(vals) < 40):
+        return [round(v * 2.54, 1) for v in vals]
+    return vals
+
+
+def sleeve_table(body_html):
+    """({size: cm}, "cb" or None) from the description's size table, or (None, None)."""
+    raw = body_html or ""
+    if "sleeve" not in raw.lower():
+        return None, None
+    for table in re.findall(r"<table.*?</table>", raw, re.S | re.I)[:4]:
+        rows = []
+        for tr in re.findall(r"<tr.*?</tr>", table, re.S | re.I):
+            cells = [htmllib.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c))).strip().lower()
+                     for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.S | re.I)]
+            if cells:
+                rows.append(cells)
+        if len(rows) < 2:
+            continue
+        ctx = table.lower()
+        # Sizes across the top, one row per measurement.
+        head = [SIZE_WORDS.get(c.strip()) for c in rows[0]]
+        if sum(1 for h in head if h) >= 2:
+            for r in rows[1:]:
+                if r and "sleeve" in r[0] and "short" not in r[0]:
+                    vals = [(h, _num(c)) for h, c in zip(head, r) if h and _num(c)]
+                    if len(vals) >= 2:
+                        cm = _sleeve_units([v for _, v in vals], ctx + " " + r[0])
+                        return {h: v for (h, _), v in zip(vals, cm)}, ("cb" if CB_WORDS.search(r[0]) else None)
+        # One row per size, the measurements across the top.
+        col = next((i for i, c in enumerate(rows[0]) if "sleeve" in c and "short" not in c), None)
+        if col is not None:
+            pairs = [(SIZE_WORDS.get(r[0].strip()), _num(r[col])) for r in rows[1:] if len(r) > col]
+            pairs = [(h, v) for h, v in pairs if h and v]
+            if len(pairs) >= 2:
+                cm = _sleeve_units([v for _, v in pairs], ctx + " " + rows[0][col])
+                return {h: v for (h, _), v in zip(pairs, cm)}, ("cb" if CB_WORDS.search(rows[0][col]) else None)
+    # A line of text: "Sleeve length: S 62cm, M 64cm, L 66cm".
+    text = htmllib.unescape(re.sub(r"<[^>]+>", " ", raw)).lower()
+    for m in re.finditer(r"sleeve(?: length)?[^.\n]{0,40}?[:\-–]\s*((?:(?:xxs|xs|s|m|l|xl|xxl|2xl|3xl)\s*[:\-]?\s*\d{2}(?:\.\d)?\s*(?:cm|\"|in)?[\s,/;|]*){2,})", text):
+        pairs = re.findall(r"(xxs|xs|s|m|l|xl|xxl|2xl|3xl)\s*[:\-]?\s*(\d{2}(?:\.\d)?)", m.group(1))
+        if len(pairs) >= 2:
+            cm = _sleeve_units([float(v) for _, v in pairs], m.group(0))
+            return {SIZE_WORDS[h]: v for (h, _), v in zip(pairs, cm)}, ("cb" if CB_WORDS.search(m.group(0)) else None)
+    return None, None
+
+
+# Claude's daily photo check (vision.json at the top of the repo): traits a title can't give, per pool piece.
+VISION_TRAIT = re.compile(r"^(?:c|x|f|fit|det|st|sea|w):[a-z0-9-]{1,24}$")
+
+
+def apply_vision(pools):
+    seen = load(ROOT / "vision.json", {}).get("items") or {}
+    n = 0
+    for dept in ("m", "w"):
+        for rec in pools[dept].get("items", []):
+            e = seen.get(rec.get("k"))
+            if isinstance(e, dict) and isinstance(e.get("v"), list):
+                rec["vi"] = [t for t in e["v"] if isinstance(t, str) and VISION_TRAIT.match(t)][:24]
+                n += 1
+    return n
+
+
 # Logos and graphics the description owns up to ("embroidered logo on the chest", "back print"), so the site can sink them
 # for people who don't want branding. A claim that's negated ("no logos", "logo-free", "without branding") doesn't count,
 # and a printed or woven label is just a label.
@@ -1399,6 +1478,7 @@ def pool_records(p, src, store, label, kind, g0, only, caps, factor, allow, deny
     clean_tags = [t for t in tags if re.fullmatch(r"[A-Za-z][a-z]+(?:[ -][A-Za-z]?[a-z]+){0,3}", t or "")
                   and not re.search(r"sale|new|gender|size|filter|hidden|exclude|outlet|blocklist|stock|discount|offer|men|women|clothing|apparel|picks?|latest|drop|archive|gift", t, re.I)][:10]
     marks = marks_in(desc)
+    sleeves, sleeve_from = sleeve_table(p.get("body_html")) if role in SLEEVE_ROLES else (None, None)
     # Marks go first so the 300-character cap never cuts them off.
     text = " ".join(dict.fromkeys(marks + [ptype] + clean_tags + keep_desc + comp))[:300]
     ci = colour_option_index(p)
@@ -1458,6 +1538,10 @@ def pool_records(p, src, store, label, kind, g0, only, caps, factor, allow, deny
                "_sg": src.get("g", "m")}
         if sizes:
             rec["zs"] = sizes
+        if sleeves:
+            rec["sl"] = sleeves
+            if sleeve_from:
+                rec["slm"] = sleeve_from
         if colour and len(groups) > 1:
             rec["v"] = colour
         if alt:
@@ -1560,7 +1644,7 @@ def build_drop(results, finds, picked, hist, counts, wardrobe=None, note=None):
         """Opens the piece on the site, where Love, Not for me and the rest save in one tap."""
         key = urllib.parse.quote(item_key(r.get("url", ""), r.get("variant")), safe="")
         return (f'<a href="{SITE}#item={key}" style="color:#6B6A65;text-decoration:underline;white-space:nowrap">'
-                f'Rate it in Capsule &rarr;</a>')
+                f'Rate it in Next Piece &rarr;</a>')
 
     # ---- what goes in
     picks = [p for p in picked if p.get("in_stock") is not False and not p.get("verify_error")][:3]
@@ -1681,7 +1765,7 @@ def build_drop(results, finds, picked, hist, counts, wardrobe=None, note=None):
         # The Sunday roundup. What the taste engine learned stays private: it's on the You tab, behind sign-in,
         # because this email is built from public files.
         out.append(f'<tr><td class="px" style="padding:26px 30px 0"><p style="margin:0;padding:16px 18px;background:#F2F1ED;font-size:14.5px;'
-                   f'line-height:1.55;color:#1A1A18"><b>Sunday roundup.</b> What Capsule learned from your taps this week, what moved up '
+                   f'line-height:1.55;color:#1A1A18"><b>Sunday roundup.</b> What Next Piece learned from your taps this week, what moved up '
                    f'and what moved down: <a href="{SITE}#you" style="color:#1A1A18">see your weekly report</a>.</p></td></tr>')
     if quiet:
         rows = "".join(
@@ -1761,7 +1845,7 @@ body,td,p,a,h1,h2{{font-family:{font}}} .wide{{font-stretch:125%}}
 <td style="padding-left:18px;font-size:14px"><a href="{SITE}#outfits" style="color:#000">Outfits</a> &nbsp;&middot;&nbsp; <a href="{SITE}#deals" style="color:#000">Deals</a></td>
 </tr></table></td></tr>
 <tr><td class="px" style="padding:30px 30px 0;font-size:14px;line-height:1.55;color:#4A4945">
-<b style="color:#000">Steer it.</b> <i>Rate it in Capsule</i> opens the piece on the site: &hearts; and &times; teach it what you like in one tap, on any device. Or reply with what you want more or less of.</td></tr>
+<b style="color:#000">Steer it.</b> <i>Rate it in Next Piece</i> opens the piece on the site: &hearts; and &times; teach it what you like in one tap, on any device. Or reply with what you want more or less of.</td></tr>
 <tr><td class="px" style="padding:28px 30px 40px;font-size:12px;line-height:1.6;color:#6B6A65">
 Watching {watching} pieces &middot; {instock} in stock in your size &middot; prices checked {now_uk.strftime('%H:%M')} UK.<br>
 Sizes: tops L, trousers W34 L32, shoes UK 10. <a href="{SITE}drop.html" style="color:#6B6A65">View in browser</a></td></tr>
@@ -1835,7 +1919,7 @@ def send_drop(subject, text, picks_updated, prev_state, strong=True):
 
     html = re.sub(r'<img src="(https://[^"]+)"', inline, html)
     msg = EmailMessage()
-    msg["Subject"], msg["From"], msg["To"] = subject, f"Capsule <{user}>", to
+    msg["Subject"], msg["From"], msg["To"] = subject, f"Next Piece <{user}>", to
     msg["Date"], msg["Message-ID"] = formatdate(localtime=True), make_msgid(domain="capsule.drop")
     msg.set_content(text)
     msg.add_alternative(html, subtype="html")
@@ -1864,7 +1948,7 @@ def notify(lines):
     if not hook or not lines:
         return
     msg, chunks = "", []
-    for ln in ["**Capsule update** — " + SITE] + lines:
+    for ln in ["**Next Piece update** — " + SITE] + lines:
         if len(msg) + len(ln) + 1 > 1900:
             chunks.append(msg)
             msg = ""
@@ -1943,7 +2027,7 @@ def main():
 
     if checked and errors > max(4, checked // 2):
         print(f"ABORT: {errors}/{checked} checks failed — looks like a network block; keeping yesterday's data.")
-        notify([f"🔴 Capsule checker: {errors}/{checked} item checks failed this run — data not updated."])
+        notify([f"🔴 Next Piece checker: {errors}/{checked} item checks failed this run — data not updated."])
         sys.exit(2)
 
     watched = {urllib.parse.urlsplit(i["url"]).path.rstrip("/").split("/")[-1] for i in cfg["items"]}
@@ -1952,6 +2036,7 @@ def main():
     vetoed_urls = {norm_url(u) for u in finder.get("block", [])}
     prev_pools = [load(DOCS / "pool.json", {"items": []}), load(DOCS / "pool-w.json", {"items": []})]
     pools, pool_errors = run_pool(finder, prev_pools, vetoed_urls) if finder else ({"m": {"items": []}, "w": {"items": []}}, [])
+    seen_by_photo = apply_vision(pools)
     picked = verify_picks(picks, prev_finds.get("picks", []))
     shipping, ship_done, ship_errors = run_shipping(finder, load(DOCS / "shipping.json", {}))
 
@@ -1983,6 +2068,11 @@ def main():
     save(DOCS / "history.json", hist, compact=True)
     save(DOCS / "pool.json", pools["m"], compact=True)
     save(DOCS / "pool-w.json", pools["w"], compact=True)
+    # Today's price of every pool piece, with its department and the sizes in stock, for the Worker's price-drop alerts
+    # (it reads this on a schedule; "g" must stay the first key, so the Worker can tell a new file from the first bytes).
+    save(DOCS / "prices.json", {"g": NOW.isoformat().replace("+00:00", "Z"),
+                                "p": {r["k"]: [r["p"], r.get("g") or "m", " ".join(r.get("zs") or [])]
+                                      for d in ("m", "w") for r in pools[d].get("items", []) if r.get("p")}}, compact=True)
     save(DOCS / "shipping.json", shipping, compact=True)
     save(DOCS / "finds.json", {"generated": NOW.isoformat().replace("+00:00", "Z"), "finds": finds,
                                "picks": picked, "picks_updated": picks.get("updated"), "errors": finder_errors,
@@ -2003,7 +2093,9 @@ def main():
         print("finder:", e)
     for dept, name in (("m", "menswear"), ("w", "womenswear")):
         pl = pools[dept]
-        print(f"pool ({name}): {pl.get('count', 0)} pieces from {len(pl.get('stores', {}))} shops")
+        print(f"pool ({name}): {pl.get('count', 0)} pieces from {len(pl.get('stores', {}))} shops, "
+              f"{sum(1 for r in pl.get('items', []) if r.get('sl'))} with sleeve measurements")
+    print(f"photo check: {seen_by_photo} pool pieces carry Claude's photo traits")
     for e in pool_errors:
         print("pool:", e)
     print(f"delivery: {ship_done} shops checked this run, {len(shipping['stores'])} on file")

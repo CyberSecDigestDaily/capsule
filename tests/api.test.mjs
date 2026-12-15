@@ -47,6 +47,53 @@ async function signIn(dev, authr) {
   return dev.post("/api/auth/login/verify", {flow: o.data.flow, credential: a});
 }
 
+
+// Price-drop alerts: a browser's push keys, and reading a message the way the browser would (RFC 8291 / RFC 8292).
+const PUSH = process.env.PUSH_MOCK || "http://127.0.0.1:8797";
+const te = new TextEncoder();
+async function browserKeys() {
+  const keys = await crypto.subtle.generateKey({name: "ECDH", namedCurve: "P-256"}, true, ["deriveBits"]);
+  return {keys, pub: new Uint8Array(await crypto.subtle.exportKey("raw", keys.publicKey)), auth: crypto.getRandomValues(new Uint8Array(16))};
+}
+async function readPush(msg, ua) {
+  const buf = Buffer.from(msg.body, "base64url");
+  const salt = buf.subarray(0, 16), idlen = buf[20], asPub = buf.subarray(21, 21 + idlen), ct = buf.subarray(21 + idlen);
+  const asKey = await crypto.subtle.importKey("raw", asPub, {name: "ECDH", namedCurve: "P-256"}, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({name: "ECDH", public: asKey}, ua.keys.privateKey, 256));
+  const hk = async (salt, ikm, info, n) => new Uint8Array(await crypto.subtle.deriveBits({name: "HKDF", hash: "SHA-256", salt, info},
+    await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]), n * 8));
+  const ikm = await hk(ua.auth, shared, Buffer.concat([te.encode("WebPush: info\0"), ua.pub, asPub]), 32);
+  const cek = await hk(salt, ikm, te.encode("Content-Encoding: aes128gcm\0"), 16), nonce = await hk(salt, ikm, te.encode("Content-Encoding: nonce\0"), 12);
+  const pt = new Uint8Array(await crypto.subtle.decrypt({name: "AES-GCM", iv: nonce}, await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["decrypt"]), ct));
+  let end = pt.length - 1;
+  while (end > 0 && pt[end] === 0) end--;
+  return JSON.parse(new TextDecoder().decode(pt.subarray(0, end)));
+}
+async function vapidOk(header, key) {
+  const m = /^vapid t=([^.]+)\.([^.]+)\.([^,]+), k=(.+)$/.exec(header || "");
+  if (!m || m[4] !== key) return false;
+  const claims = JSON.parse(Buffer.from(m[2], "base64url").toString("utf8"));
+  const pub = await crypto.subtle.importKey("raw", Buffer.from(m[4], "base64url"), {name: "ECDSA", namedCurve: "P-256"}, false, ["verify"]);
+  return claims.aud === new URL(PUSH).origin && claims.exp > Date.now() / 1000 && /^(https:|mailto:)/.test(claims.sub) &&
+    crypto.subtle.verify({name: "ECDSA", hash: "SHA-256"}, pub, Buffer.from(m[3], "base64url"), te.encode(m[1] + "." + m[2]));
+}
+const pushLog = async () => (await fetch(PUSH + "/log")).json();
+async function newMessages(before, wait = 4000) {
+  for (const end = Date.now() + wait; Date.now() < end; await new Promise(r => setTimeout(r, 150))) {
+    const log = await pushLog();
+    if (log.length > before) return log.slice(before);
+  }
+  return [];
+}
+const setPrices = (p, ahead = 60) => fetch(PUSH + "/prices.json", {method: "PUT", body: JSON.stringify({g: new Date(Date.now() + ahead * 1000).toISOString(), p})});
+// The every-15-minutes schedule, at midday UTC (alerts only go out in the day).
+async function runSchedule() {
+  const noon = new Date();
+  noon.setUTCHours(12, 0, 0, 0);
+  const r = await fetch(`${BASE}/cdn-cgi/local/scheduled?cron=${encodeURIComponent("*/15 * * * *")}&time=${noon.getTime()}&format=json`);
+  return r.status;
+}
+
 const phone = new Device("phone"), desk = new Device("desk"), stranger = new Device("stranger");
 const key = new SoftAuthenticator(-7);
 
@@ -267,6 +314,75 @@ r = await stranger.post("/api/review/note", {kind: "weekly", body: "You leaned i
 ok(r.status === 200, "review leaves a note");
 r = await phone.get("/api/me/notes");
 ok(r.data.notes && r.data.notes[0] && /olive/.test(r.data.notes[0].body), "note shows on the account");
+
+section("Price-drop alerts");
+r = await phone.get("/api/push/key");
+const vapid = r.data && r.data.key;
+ok(r.status === 200 && Buffer.from(vapid || "", "base64url").length === 65, "the server's public key for push, made on first use", r.data);
+r = await phone.get("/api/push/key");
+ok(r.data.key === vapid, "and kept");
+const ua = await browserKeys(), subOf = (endpoint, u) => ({endpoint, keys: {p256dh: Buffer.from(u.pub).toString("base64url"), auth: Buffer.from(u.auth).toString("base64url")}});
+r = await stranger.post("/api/push/sub", subOf(PUSH + "/push/x", ua));
+ok(r.status === 401, "alerts need an account");
+r = await phone.post("/api/push/sub", subOf("https://evil.example/push/1", ua));
+ok(r.status === 400 && r.data.error === "bad_endpoint", "only the browsers' push services", r.data);
+r = await phone.post("/api/push/sub", {endpoint: PUSH + "/push/phone", keys: {p256dh: "AAAA", auth: "BBBB"}});
+ok(r.status === 400 && r.data.error === "bad_keys", "keys are checked", r.data);
+r = await phone.post("/api/push/sub", subOf(PUSH + "/push/phone", ua), {headers: {Origin: "https://evil.example"}});
+ok(r.status === 403, "same-origin only");
+r = await phone.post("/api/push/sub", subOf(PUSH + "/push/phone", ua));
+ok(r.status === 200 && r.data.devices.length === 1 && r.data.devices[0].device, "alerts on for the phone", r.data);
+let before = (await pushLog()).length;
+r = await phone.post("/api/push/test");
+ok(r.status === 200 && r.data.sent === 1, "a test alert", r.data);
+let msgs = await newMessages(before);
+ok(msgs.length === 1 && msgs[0].path === "/push/phone" && msgs[0].headers.encoding === "aes128gcm" && msgs[0].headers.ttl, "sent encrypted, with a time to live", msgs[0] && msgs[0].headers);
+ok(msgs[0] && await vapidOk(msgs[0].headers.authorization, vapid), "signed with the server's key, for that push service only");
+let said = msgs[0] ? await readPush(msgs[0], ua) : {};
+ok(said.title === "Alerts are on" && said.url === "/#deals", "the browser can read it", said);
+
+// Three pieces: a loved one that drops £20, a liked one that drops 50p, one passed on that drops too.
+const snapA = {b: "Universal Works", n: "Universal Works Bakers Jacket, Olive", r: "jacket", u: "https://shop.example/products/alert-a", p: 120, tr: ["c:olive", "r:jacket"]};
+const tA = new Date().toISOString();
+r = await phone.post("/api/state", {since: 0, entries: {
+  "shop.example/products/alert-a": {t: tA, et: tA, s: "love", lp: 100, f: snapA},
+  "shop.example/products/alert-b": {t: tA, et: tA, s: "like", lp: 50, f: Object.assign({}, snapA, {n: "Tee", r: "tee"})},
+  "shop.example/products/alert-c": {t: tA, et: tA, s: "nope", lp: 100, f: snapA}}});
+ok(r.status === 200, "reactions saved");
+await setPrices({"shop.example/products/alert-a": [80, "m", "S M L XL XXL"], "shop.example/products/alert-b": [49.5, "m", "L"], "shop.example/products/alert-c": [50, "m", "L"]});
+before = (await pushLog()).length;
+ok(await runSchedule() === 200, "the schedule runs");
+msgs = await newMessages(before);
+said = msgs[0] ? await readPush(msgs[0], ua) : {};
+ok(msgs.length === 1 && said.title === "Cheaper: Universal Works Bakers Jacket" && said.body === "Now £80, down from £100 (20% off)." &&
+  said.url === "/#item=shop.example%2Fproducts%2Falert-a", "one alert, for the loved piece's real drop", said);
+before = (await pushLog()).length;
+await runSchedule();
+msgs = await newMessages(before, 1200);
+ok(msgs.length === 0, "checked once per price update");
+await setPrices({"shop.example/products/alert-a": [80, "m", "S M L XL XXL"]}, 120);
+await runSchedule();
+msgs = await newMessages(before, 1200);
+ok(msgs.length === 0, "the same drop isn't sent twice");
+await setPrices({"shop.example/products/alert-a": [70, "m", "S M XXL"]}, 180);
+await runSchedule();
+msgs = await newMessages(before, 1200);
+ok(msgs.length === 0, "nor once your size has sold out");
+await setPrices({"shop.example/products/alert-a": [70, "m", "M L"]}, 240);
+await runSchedule();
+msgs = await newMessages(before);
+said = msgs[0] ? await readPush(msgs[0], ua) : {};
+ok(msgs.length === 1 && said.body === "Now £70, down from £80 (13% off).", "a further drop is, from the price we last told you", said);
+r = await phone.post("/api/push/sub", subOf(PUSH + "/push/gone", await browserKeys()), {ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"});
+ok(r.status === 200 && r.data.devices.length === 2, "a second device");
+r = await phone.post("/api/push/test");
+ok(r.data.sent === 1 && r.data.devices === 2, "a browser that dropped its subscription doesn't count", r.data);
+r = await phone.get("/api/push/sub");
+ok(r.data.devices.length === 1, "and is forgotten", r.data);
+r = await phone.get("/api/me/export");
+ok(r.data.alerts && r.data.alerts.devices.length === 1 && r.data.alerts.told.some(x => x.piece === "shop.example/products/alert-a" && x.price === 70), "alerts are in the export", r.data.alerts);
+r = await phone.req("DELETE", "/api/push/sub", {endpoint: PUSH + "/push/phone"});
+ok(r.status === 200 && r.data.devices.length === 0, "alerts off for the phone", r.data);
 
 section("Export, sessions, sign out");
 r = await phone.get("/api/me/export");

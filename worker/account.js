@@ -27,12 +27,14 @@ export async function deleteMe(env, request, ctx) {
 
 export async function exportMe(env, request, ctx) {
   const s = await requireSession(env, request, ctx);
-  const [u, entries, creds, sessions, notes] = await env.DB.batch([
+  const [u, entries, creds, sessions, notes, alerts, alerted] = await env.DB.batch([
     env.DB.prepare("SELECT handle, role, created_at, cfg, brief FROM users WHERE id = ?").bind(s.user_id),
     env.DB.prepare("SELECT item, t, v FROM entries WHERE user_id = ?").bind(s.user_id),
     env.DB.prepare("SELECT name, created_at, last_used_at, backed_up FROM credentials WHERE user_id = ?").bind(s.user_id),
     env.DB.prepare("SELECT created_at, last_seen_at, method, device FROM sessions WHERE user_id = ?").bind(s.user_id),
-    env.DB.prepare("SELECT kind, created_at, body FROM notes WHERE user_id = ? ORDER BY created_at").bind(s.user_id)
+    env.DB.prepare("SELECT kind, created_at, body FROM notes WHERE user_id = ? ORDER BY created_at").bind(s.user_id),
+    env.DB.prepare("SELECT device, created_at, sent_at FROM push_subs WHERE user_id = ?").bind(s.user_id),
+    env.DB.prepare("SELECT item, price, at FROM push_sent WHERE user_id = ?").bind(s.user_id)
   ]);
   const user = u.results[0];
   const reactions = {};
@@ -43,8 +45,10 @@ export async function exportMe(env, request, ctx) {
     brief: user.brief ? JSON.parse(user.brief) : null, settings: user.cfg ? JSON.parse(user.cfg) : null, reactions,
     notes: notes.results.map(n => ({kind: n.kind, created: iso(n.created_at), body: n.body})),
     passkeys: creds.results.map(c => ({name: c.name, created: iso(c.created_at), synced: !!c.backed_up})),
-    sessions: sessions.results.map(x => ({created: iso(x.created_at), lastSeen: iso(x.last_seen_at), method: x.method, device: x.device}))};
-  return json(body, 200, {"Content-Disposition": `attachment; filename="capsule-account-${new Date().toISOString().slice(0, 10)}.json"`});
+    sessions: sessions.results.map(x => ({created: iso(x.created_at), lastSeen: iso(x.last_seen_at), method: x.method, device: x.device})),
+    alerts: {devices: alerts.results.map(a => ({device: a.device, on: iso(a.created_at), lastSent: a.sent_at ? iso(a.sent_at) : null})),
+      told: alerted.results.map(a => ({piece: a.item, price: a.price, at: iso(a.at)}))}};
+  return json(body, 200, {"Content-Disposition": `attachment; filename="next-piece-account-${new Date().toISOString().slice(0, 10)}.json"`});
 }
 
 export async function myNotes(env, request, ctx) {
