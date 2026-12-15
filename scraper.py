@@ -854,11 +854,22 @@ def _num(x):
     return float(m.group(0).replace(",", ".")) if m else None
 
 
-def _sleeve_units(vals, context):
-    inch = re.search(r"\binch|\bins?\b|\"", context) and not re.search(r"\bcm\b", context)
-    if inch or (vals and max(vals) < 40):
+def _sleeve_units(vals, context=""):
+    """Sleeves run about 55-95 cm, or 22-38 inches: the size of the numbers says which (a table's words often mention
+    both units, or a cm/in switch)."""
+    if vals and sorted(vals)[len(vals) // 2] < 42:
         return [round(v * 2.54, 1) for v in vals]
     return vals
+
+
+def _from_cb(label, cm):
+    """Where the sleeve is measured from: "cb" (the back of the neck: said so, or 82 cm and up), None (the shoulder seam:
+    up to 72 cm), or "?" in between, which could be either (raglan sleeves are often measured from the collar), so it's
+    not used."""
+    if CB_WORDS.search(label or ""):
+        return "cb"
+    mid = sorted(cm)[len(cm) // 2] if cm else 0
+    return "cb" if mid >= 82 else None if mid <= 72 else "?"
 
 
 def sleeve_table(body_html):
@@ -866,7 +877,7 @@ def sleeve_table(body_html):
     raw = body_html or ""
     if "sleeve" not in raw.lower():
         return None, None
-    for table in re.findall(r"<table.*?</table>", raw, re.S | re.I)[:4]:
+    for table in [t for t in re.findall(r"<table.*?</table>", raw, re.S | re.I) if "sleeve" in t.lower()][:4]:
         rows = []
         for tr in re.findall(r"<tr.*?</tr>", table, re.S | re.I):
             cells = [htmllib.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c))).strip().lower()
@@ -884,7 +895,9 @@ def sleeve_table(body_html):
                     vals = [(h, _num(c)) for h, c in zip(head, r) if h and _num(c)]
                     if len(vals) >= 2:
                         cm = _sleeve_units([v for _, v in vals], ctx + " " + r[0])
-                        return {h: v for (h, _), v in zip(vals, cm)}, ("cb" if CB_WORDS.search(r[0]) else None)
+                        kind = _from_cb(r[0], cm)
+                        if kind != "?":
+                            return {h: v for (h, _), v in zip(vals, cm)}, kind
         # One row per size, the measurements across the top.
         col = next((i for i, c in enumerate(rows[0]) if "sleeve" in c and "short" not in c), None)
         if col is not None:
@@ -892,15 +905,65 @@ def sleeve_table(body_html):
             pairs = [(h, v) for h, v in pairs if h and v]
             if len(pairs) >= 2:
                 cm = _sleeve_units([v for _, v in pairs], ctx + " " + rows[0][col])
-                return {h: v for (h, _), v in zip(pairs, cm)}, ("cb" if CB_WORDS.search(rows[0][col]) else None)
+                kind = _from_cb(rows[0][col], cm)
+                if kind != "?":
+                    return {h: v for (h, _), v in zip(pairs, cm)}, kind
     # A line of text: "Sleeve length: S 62cm, M 64cm, L 66cm".
     text = htmllib.unescape(re.sub(r"<[^>]+>", " ", raw)).lower()
     for m in re.finditer(r"sleeve(?: length)?[^.\n]{0,40}?[:\-–]\s*((?:(?:xxs|xs|s|m|l|xl|xxl|2xl|3xl)\s*[:\-]?\s*\d{2}(?:\.\d)?\s*(?:cm|\"|in)?[\s,/;|]*){2,})", text):
         pairs = re.findall(r"(xxs|xs|s|m|l|xl|xxl|2xl|3xl)\s*[:\-]?\s*(\d{2}(?:\.\d)?)", m.group(1))
         if len(pairs) >= 2:
             cm = _sleeve_units([float(v) for _, v in pairs], m.group(0))
-            return {SIZE_WORDS[h]: v for (h, _), v in zip(pairs, cm)}, ("cb" if CB_WORDS.search(m.group(0)) else None)
+            kind = _from_cb(m.group(0), cm)
+            if kind != "?":
+                return {SIZE_WORDS[h]: v for (h, _), v in zip(pairs, cm)}, kind
     return None, None
+
+
+# Some shops only show their size chart on the product page itself (finder.json pool source "sleeves": "page"). Those
+# pages are read a few dozen a run, Don's size and the newest first, and what they say is kept in sleeves.json for 60 days.
+SLEEVE_PAGE_BUDGET, SLEEVE_PAGE_SECONDS, SLEEVE_KEEP_DAYS = 40, 150, 60
+
+
+def run_sleeve_pages(finder, pools):
+    shops = {src.get("label") for src in (finder.get("pool") or {}).get("sources", []) if src.get("sleeves") == "page"}
+    cache = load(ROOT / "sleeves.json", {})
+    cache = cache if isinstance(cache, dict) else {}
+    today = uk_now().date().isoformat()
+    cutoff = (uk_now().date() - dt.timedelta(days=SLEEVE_KEEP_DAYS)).isoformat()
+    recs = [r for d in ("m", "w") for r in pools[d].get("items", []) if r.get("r") in SLEEVE_ROLES and r.get("u")]
+    todo, done, found = {}, 0, 0
+    for r in recs:
+        if r.get("sl") or r.get("s") not in shops:
+            continue
+        c = cache.get(r["u"])
+        if isinstance(c, dict) and (c.get("d") or "") >= cutoff:
+            continue
+        todo.setdefault(r["u"], r)
+    # In Don's size first, then the rest; newest first within each.
+    order = sorted(todo.values(), key=lambda r: (bool(r.get("z")), r.get("f") or ""), reverse=True)
+    start = time.monotonic()
+    for r in order[:SLEEVE_PAGE_BUDGET]:
+        if time.monotonic() - start > SLEEVE_PAGE_SECONDS:
+            break
+        try:
+            html_text = fetch_raw(r["u"], tries=2, gap=1.5, headers={"User-Agent": BROWSER_UA, "Accept": "text/html"})
+        except Exception:
+            continue
+        sl, frm = sleeve_table(html_text)
+        cache[r["u"]] = {"d": today, "sl": sl, "slm": frm} if sl else {"d": today}
+        done += 1
+        found += 1 if sl else 0
+    live = {r["u"] for r in recs}
+    cache = {u: c for u, c in cache.items() if u in live and isinstance(c, dict) and (c.get("d") or "") >= cutoff}
+    for r in recs:
+        c = cache.get(r["u"])
+        if not r.get("sl") and c and c.get("sl"):
+            r["sl"] = c["sl"]
+            if c.get("slm"):
+                r["slm"] = c["slm"]
+    save(ROOT / "sleeves.json", dict(sorted(cache.items())))
+    return done, found
 
 
 # Claude's daily photo check (vision.json at the top of the repo): traits a title can't give, per pool piece.
@@ -2064,6 +2127,7 @@ def main():
     prev_pools = [load(DOCS / "pool.json", {"items": []}), load(DOCS / "pool-w.json", {"items": []})]
     pools, pool_errors = run_pool(finder, prev_pools, vetoed_urls) if finder else ({"m": {"items": []}, "w": {"items": []}}, [])
     seen_by_photo = apply_vision(pools)
+    sleeve_pages = run_sleeve_pages(finder, pools) if finder else (0, 0)
     picked = verify_picks(picks, prev_finds.get("picks", []))
     shipping, ship_done, ship_errors = run_shipping(finder, load(DOCS / "shipping.json", {}))
 
@@ -2122,6 +2186,7 @@ def main():
         pl = pools[dept]
         print(f"pool ({name}): {pl.get('count', 0)} pieces from {len(pl.get('stores', {}))} shops, "
               f"{sum(1 for r in pl.get('items', []) if r.get('sl'))} with sleeve measurements")
+    print(f"sleeve charts: {sleeve_pages[0]} product pages read this run, {sleeve_pages[1]} with a sleeve measurement")
     print(f"photo check: {seen_by_photo} pool pieces carry Claude's photo traits")
     for e in pool_errors:
         print("pool:", e)
