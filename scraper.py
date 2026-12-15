@@ -42,7 +42,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 DOCS = ROOT / "docs"
 UA = {
-    "User-Agent": "Mozilla/5.0 (capsule-tracker; personal use; +https://cybersecdigestdaily.github.io/capsule/)",
+    "User-Agent": "Mozilla/5.0 (capsule-tracker; personal use; +https://yournextpiece.co.uk/)",
     "Accept": "application/json",
 }
 NOW = dt.datetime.now(dt.timezone.utc)
@@ -51,7 +51,7 @@ HISTORY_DAYS = 180
 
 
 def _site():
-    """Where the site lives: docs/where.json once Capsule has moved to its Cloudflare home, else GitHub Pages."""
+    """Where the site lives: docs/where.json (yournextpiece.co.uk), else the old GitHub Pages copy."""
     try:
         u = json.loads((DOCS / "where.json").read_text(encoding="utf-8")).get("url", "")
         if u.startswith("https://"):
@@ -1927,18 +1927,18 @@ body,td,p,a,h1,h2{{font-family:{font}}} .wide{{font-stretch:125%}}
 <table role="presentation" class="w" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px">
 <tr><td class="px" style="padding:22px 30px 18px;border-bottom:1px solid #E4E2DC">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td><a href="{SITE}" class="wide" style="font-size:19px;font-weight:800;letter-spacing:.06em;color:#000;text-decoration:none">CAPSULE</a></td>
+<td><a href="{SITE}" class="wide" style="font-size:19px;font-weight:800;letter-spacing:.06em;color:#000;text-decoration:none">NEXT PIECE</a></td>
 <td align="right" style="font-size:13px;color:#6B6A65">The Drop &middot; {day}</td></tr></table></td></tr>
 {body}
 <tr><td class="px" style="padding:36px 30px 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
-<td style="background:#000"><a href="{SITE}" style="display:inline-block;padding:13px 22px;font-size:14px;font-weight:600;color:#FFFFFF;text-decoration:none">Open the capsule</a></td>
+<td style="background:#000"><a href="{SITE}" style="display:inline-block;padding:13px 22px;font-size:14px;font-weight:600;color:#FFFFFF;text-decoration:none">Open Next Piece</a></td>
 <td style="padding-left:18px;font-size:14px"><a href="{SITE}#outfits" style="color:#000">Outfits</a> &nbsp;&middot;&nbsp; <a href="{SITE}#deals" style="color:#000">Deals</a></td>
 </tr></table></td></tr>
 <tr><td class="px" style="padding:30px 30px 0;font-size:14px;line-height:1.55;color:#4A4945">
 <b style="color:#000">Steer it.</b> <i>Rate it in Next Piece</i> opens the piece on the site: &hearts; and &times; teach it what you like in one tap, on any device. Or reply with what you want more or less of.</td></tr>
 <tr><td class="px" style="padding:28px 30px 40px;font-size:12px;line-height:1.6;color:#6B6A65">
 Watching {watching} pieces &middot; {instock} in stock in your size &middot; prices checked {now_uk.strftime('%H:%M')} UK.<br>
-Sizes: tops L, trousers W34 L32, shoes UK 10. <a href="{SITE}drop.html" style="color:#6B6A65">View in browser</a></td></tr>
+<a href="{SITE}drop.html" style="color:#6B6A65">View in browser</a></td></tr>
 </table></td></tr></table></body></html>
 """
     (DOCS / "drop.html").write_text(html, encoding="utf-8")
@@ -2001,7 +2001,7 @@ def send_drop(subject, text, picks_updated, prev_state, strong=True):
                     ctype, data = r.headers.get_content_type(), r.read(3_000_000)
                 if not ctype.startswith("image/") or len(data) < 200:
                     raise ValueError(ctype)
-                parts[url] = (make_msgid(domain="capsule.drop")[1:-1], ctype, data)
+                parts[url] = (make_msgid(domain="yournextpiece.co.uk")[1:-1], ctype, data)
             except Exception as ex:
                 print(f"drop image kept remote ({str(ex)[:60]}): {url[:90]}")
                 return m.group(0)
@@ -2010,7 +2010,7 @@ def send_drop(subject, text, picks_updated, prev_state, strong=True):
     html = re.sub(r'<img src="(https://[^"]+)"', inline, html)
     msg = EmailMessage()
     msg["Subject"], msg["From"], msg["To"] = subject, f"Next Piece <{user}>", to
-    msg["Date"], msg["Message-ID"] = formatdate(localtime=True), make_msgid(domain="capsule.drop")
+    msg["Date"], msg["Message-ID"] = formatdate(localtime=True), make_msgid(domain="yournextpiece.co.uk")
     msg.set_content(text)
     msg.add_alternative(html, subtype="html")
     body = msg.get_payload()[1]

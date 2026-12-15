@@ -2,7 +2,7 @@
 
 (The repo, the Worker and the storage keys are still called `capsule`.) A wardrobe site that learns. It ranks ~3,500 pieces (menswear and womenswear) from ~48 vetted UK shops for each person's own taste and sizes, builds complete outfits around what they already own, finds the reductions worth having, and (for the owner) checks a watch list three times a day and emails the Drop on the days worth an email.
 
-Live: https://capsule.makingmylifeeasierthroughnonsense.workers.dev/ (Cloudflare Worker `capsule`, D1 `capsule` in the EU jurisdiction). The old https://cybersecdigestdaily.github.io/capsule/ forwards there (`docs/where.json`), carrying any taps saved in that browser.
+Live: https://yournextpiece.co.uk/ (Cloudflare Worker `capsule`, D1 `capsule` in the EU jurisdiction; www goes to the bare domain). Help: support@yournextpiece.co.uk (Cloudflare Email Routing to the owner's inbox). The old addresses follow `docs/where.json`: the workers.dev one shows a banner that moves each signed-in device across, and https://cybersecdigestdaily.github.io/capsule/ forwards there, carrying any taps saved in that browser.
 
 ## How it works
 
@@ -51,12 +51,12 @@ Taps, briefs, settings, sizes, measurements and wardrobes live only in each pers
 
 GitHub's own scheduler often runs hours late. `cloudflare/` is a tiny separate Worker (`capsule-cron`) that starts the price check at 07:15, 13:15 and 19:15 UK time with a token that can only start this repo's workflow. Re-run `cloudflare/setup.cmd` when the token expires. GitHub's schedule stays as a fallback and skips itself when the data is under 4 hours old.
 
-## The nextpiece.co.uk move
+## yournextpiece.co.uk
 
-1. Buy the domain (Cloudflare Registrar keeps it in the same account), then Workers & Pages › `capsule` › Settings › Domains & Routes › Add › Custom domain.
-2. Point `docs/where.json` at it (the old GitHub Pages copy and the Drop's links follow). Leave `ORIGIN` and `RP_ID` unset for now: each address then works with its own passkeys.
-3. Passkeys belong to the address they were made on, so each person moves once: on a device signed in at the old address, You › Link another device gives a code to enter on the new one (or use a recovery code), then add a passkey there and turn price-drop alerts on again.
-4. Once everyone has moved, set `"ORIGIN": "https://nextpiece.co.uk"` and `"RP_ID": "nextpiece.co.uk"` in `wrangler.jsonc`.
+1. The domain is a zone in the same Cloudflare account (Cloudflare Registrar). `wrangler.jsonc` `routes` attaches it and `www` as custom domains on every deploy; the Worker sends www and http to `https://yournextpiece.co.uk`.
+2. `docs/where.json` points at it, so the GitHub Pages copy and the Drop's links follow. The workers.dev address stays on while people move: passkeys belong to the address they were made on, so there a banner says the site has moved. **Move this device** syncs, makes a one-time link code (a passkey prompt if the sign-in isn't fresh) and opens the new address with it; that signs the device in there and asks for a passkey for the new address. Signed out, **Go there** carries the invite and taps. Price-drop alerts are per address: turn them on again after moving.
+3. Leave `ORIGIN` and `RP_ID` unset until everyone has moved (each address works with its own passkeys). Then set `"ORIGIN": "https://yournextpiece.co.uk"` and `"RP_ID": "yournextpiece.co.uk"` and `"workers_dev": false` in `wrangler.jsonc`.
+4. Local tests run `wrangler dev` with `--local-upstream localhost:8799`; without it the routes make the Worker think it's on the real domain and redirect to https.
 
 ## Discord alerts (optional)
 
