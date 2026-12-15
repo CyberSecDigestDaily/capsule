@@ -328,11 +328,33 @@ const stapleOwned = s => { const v = S.cfg.owned[s.id]; return v === undefined ?
 /* Things you've added to your wardrobe yourself (cfg.closet): "role|colour|name". */
 const closet = () => Object.entries(S.cfg.closet || {}).map(([id, v]) => { const [role, colour, ...n] = String(v).split("|"); return {id, role, colour: colour || null, name: n.join("|")}; })
   .filter(x => E.ROLE_CATEGORY[x.role]);
+/* The shop photo for something you own: a staple's own, or, for a piece you added yourself, a staple's whose name it
+   matches (same kind of piece, two or more of its words, the same colour if you picked one). */
+const PHOTO_SKIP = new Set(["the", "and", "with", "you", "already", "have", "dark", "light", "mens", "men's", "black", "white", "navy",
+  "olive", "brown", "grey", "marl", "green", "bottle", "blue", "indigo", "tan", "fawn", "beige", "cream", "stone", "khaki"]);
+const photoWords = t => new Set(String(t || "").toLowerCase().replace(/['’.]/g, "").split(/[^a-z0-9]+/).filter(w => w.length > 2 && !PHOTO_SKIP.has(w)));
+function stapleFor(c) {
+  if (!c.name) return null;
+  const mine = photoWords(c.name);
+  let best = null, bestN = 1;
+  for (const s of (S.data && S.data.wardrobe && S.data.wardrobe.staples) || []) {
+    if (!s.img || s.role !== c.role || (c.colour && s.colour && c.colour !== s.colour)) continue;
+    const n = [...photoWords(s.name + " " + (s.brand || ""))].filter(w => mine.has(w)).length;
+    if (n > bestN) { best = s; bestN = n; }
+  }
+  return best;
+}
 function ownedPieces() {
   const out = [];
   if (ownerView()) for (const it of S.items) if (it.kind === "watch" && isOwned(it)) out.push({role: it.role, brand: it.brand, name: it.name, image: it.image, key: it.key, traits: it.traits, id: "w" + it.id});
-  for (const s of staples()) if (stapleOwned(s)) out.push({role: s.role, name: s.name, id: s.id});
-  for (const c of closet()) out.push({role: c.role, name: c.name || `${c.colour ? c.colour.replace(/-/g, " ") + " " : ""}${(E.label("r:" + c.role) || c.role).toLowerCase()}`, colour: c.colour, id: c.id, closet: true});
+  const mine = staples().filter(stapleOwned);
+  for (const s of mine) out.push({role: s.role, name: s.name, id: s.id, brand: s.brand, colour: s.colour || null, image: s.img || null});
+  for (const c of closet()) {
+    const same = stapleFor(c);
+    if (same && mine.includes(same)) continue; // the same piece as one of your staples: don't count it twice
+    out.push({role: c.role, name: c.name || `${c.colour ? c.colour.replace(/-/g, " ") + " " : ""}${(E.label("r:" + c.role) || c.role).toLowerCase()}`,
+      colour: c.colour || (same && same.colour) || null, image: same ? same.img : null, brand: same ? same.brand : undefined, id: c.id, closet: true});
+  }
   const own = new Set();
   for (const [k, e] of Object.entries(S.entries)) {
     if (!e.f || !e.f.r || out.some(p => p.key === k)) continue;
@@ -1300,16 +1322,17 @@ function renderOwnGrid() {
     ...(ownerView() ? watchItems().filter(isOwned).map(i => i.role) : [])])].filter(r => used.has(r) || r === "cap");
   const groups = roles.map(r => {
     const rows = [
-      ...staples().filter(x => x.role === r).map(x => ({kind: "staple", id: x.id, label: x.name, own: stapleOwned(x)})),
+      ...staples().filter(x => x.role === r).map(x => ({kind: "staple", id: x.id, label: x.name, own: stapleOwned(x), img: x.img})),
       ...(ownerView() ? watchItems().filter(i => i.role === r && isOwned(i)).map(i => ({kind: "watch", id: String(i.id), label: `${i.brand} ${i.name}`, own: true, src: "from your watch list", lock: !!i.bought})) : []),
-      ...closet().filter(c => c.role === r).map(c => ({kind: "closet", id: c.id, label: c.name || `${cword(c.colour)} ${roleName(r).toLowerCase()}`, own: true, colour: c.colour})),
+      ...closet().filter(c => c.role === r).map(c => ({kind: "closet", id: c.id, label: c.name || `${cword(c.colour)} ${roleName(r).toLowerCase()}`, own: true, colour: c.colour, img: (stapleFor(c) || {}).img})),
       ...fromTaps.filter(([, e]) => e.f.r === r).map(([k, e]) => ({kind: "entry", id: k, label: `${e.f.b || ""} ${e.f.n || ""}`.trim(), own: true, src: e.bought ? "you bought it" : "you own one like it"}))
     ];
     if (!rows.length) return "";
     rows.sort((a, b) => (b.own - a.own));
+    const thumb = x => x.img ? `<img class="ownpic" src="${esc(imgUrl(x.img, 120))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : "";
     return `<div class="owngroup"><h4>${esc(roleName(r))}</h4>${rows.map(x => x.kind === "closet"
-      ? `<div class="ownrow"><span class="dot sw-${esc(x.colour || "none")}"></span><span>${esc(x.label)}</span><button class="linkish" data-closet-rm="${esc(x.id)}" aria-label="Remove ${esc(x.label)}">Remove</button></div>`
-      : `<label><input type="checkbox" data-own="${x.kind}" data-id="${esc(x.id)}" ${x.own ? "checked" : ""} ${x.lock ? "disabled" : ""}><span>${esc(x.label)}${x.src ? ` <span class="src">${esc(x.src)}</span>` : ""}</span></label>`).join("")}</div>`;
+      ? `<div class="ownrow">${x.img ? thumb(x) : `<span class="dot sw-${esc(x.colour || "none")}"></span>`}<span>${esc(x.label)}</span><button class="linkish" data-closet-rm="${esc(x.id)}" aria-label="Remove ${esc(x.label)}">Remove</button></div>`
+      : `<label><input type="checkbox" data-own="${x.kind}" data-id="${esc(x.id)}" ${x.own ? "checked" : ""} ${x.lock ? "disabled" : ""}>${thumb(x)}<span>${esc(x.label)}${x.src ? ` <span class="src">${esc(x.src)}</span>` : ""}</span></label>`).join("")}</div>`;
   }).join("");
   const kinds = [...used].filter(r => E.ROLE_CATEGORY[r]).sort((a, b) => roleName(a).localeCompare(roleName(b)));
   const add = `<form class="addown" id="addOwn" autocomplete="off"><h4>Add something you own</h4>
@@ -1761,8 +1784,10 @@ function pmTips() {
     <li>On Windows 11, 1Password and Bitwarden can also look after passkeys for every browser: Settings › Accounts › Passkeys › Advanced options.</li>
     <li>Already signed up with Windows Hello? Add your password manager as a second passkey under You › Devices and security.</li></ul></details>`;
 }
-function addKeySheet(from) {
-  openSheet(`<h3>Add a passkey</h3><p class="sub">A second passkey somewhere else, like your password manager, means you're never locked out.</p>
+function addKeySheet(from, moved) {
+  openSheet(`<h3>${moved ? "Add a passkey for this address" : "Add a passkey"}</h3><p class="sub">${moved
+    ? "Passkeys belong to the address they were made on, so your old ones won't work here. Make one now and you'll sign in with it next time."
+    : "A second passkey somewhere else, like your password manager, means you're never locked out."}</p>
     ${wherePicker()}
     <div class="row"><button class="btn" data-you="addkey-go">Create passkey</button><button class="btn ghost" data-close-sheet>Cancel</button></div>
     <p class="err" id="sheetErr" hidden></p>${pmTips()}`, from);
@@ -2381,6 +2406,12 @@ function banner(html) {
   $("bannerIn").innerHTML = html || "";
 }
 function renderBanner() {
+  if (oldAddress()) {
+    const home = esc(new URL(S.where).host);
+    return banner(A.acct.user
+      ? `<span>Next Piece has moved to <b>${home}</b>. Move this device across and you'll stay signed in.</span><button data-move>Move this device</button>`
+      : `<span>Next Piece has moved to <b>${home}</b>.</span><button data-move>Go there</button>`);
+  }
   if (A.acct.server && !A.acct.user && A.pendingInvite()) return banner(`<span>${S.brief ? "Your style brief is unlocked." : "Your invite is ready."} Create a passkey to keep it synced.</span><button data-go="you">Set up</button>`);
   const gen = S.data && S.data.generated;
   if (gen) {
@@ -2503,6 +2534,7 @@ async function handleHash(first) {
     } catch (e) { /* no seed for this invite */ }
   }
   if (kv.link) { S.linkCode = kv.link; clean = true; go = "you"; }
+  if (kv.move) { moveIn(kv.move); clean = true; go = "you"; }
   if (kv.carry) { carryIn(kv.carry); clean = true; }
   if (kv.own !== undefined) { legacyOwn(kv.own, kv.reach); clean = true; go = go || "outfits"; }
   if (view === "deals" && setDealSort(kv.sort)) clean = true;
@@ -2597,6 +2629,57 @@ async function checkMoved() {
   } catch (e) { return false; }
 }
 
+/* The site's home (docs/where.json). On an older address that still has a server (the workers.dev one), a banner moves
+   you across: signed in, with a one-time sign-in code in the link, since passkeys belong to the address they were made
+   on; signed out, with your taps in the link, as the GitHub Pages copy does. */
+async function loadWhere() {
+  try {
+    const r = await fetch("where.json", {cache: "no-cache"});
+    const w = r.ok ? await r.json() : null;
+    if (w && /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)[:/])/.test(w.url || "")) S.where = w.url;
+  } catch (e) { /* stay where we are */ }
+  renderBanner();
+}
+function oldAddress() {
+  if (!S.where) return false;
+  try { return new URL(S.where).host !== location.host && (/\.workers\.dev$/.test(location.hostname) || device.moveTest === 1); } catch (e) { return false; }
+}
+async function moveAcross(btn) {
+  const bits = [];
+  btn.disabled = true;
+  try {
+    if (A.acct.user) {
+      await A.sync().catch(() => {});
+      const r = await A.linkCode(); // asks for your passkey first if you last signed in a while ago
+      await Alerts.forgetHere(true); // so alerts don't arrive twice once you turn them on at the new address
+      bits.push("move=" + encodeURIComponent(r.code));
+    } else {
+      const invite = A.pendingInvite();
+      if (invite) bits.push("join=" + encodeURIComponent(invite));
+      if (Object.values(S.entries).some(E.reacted) || Object.keys(S.cfg.owned).length || S.cfg.reach) bits.push("carry=" + carryOut());
+      if (!bits.length && S.view && HASH_OF[S.view]) bits.push(HASH_OF[S.view]);
+    }
+    location.href = S.where.replace(/#.*$/, "") + (bits.length ? "#" + bits.join("&") : "");
+  } catch (e) {
+    btn.disabled = false;
+    toast(A.passkeyError(e, "signin"));
+  }
+}
+async function moveIn(code) {
+  await (S.acctReady || Promise.resolve()).catch(() => {});
+  if (A.acct.user) { toast("You're already signed in here."); return; }
+  try {
+    await A.redeemCode(code);
+    await afterAuth("Moved across: you're signed in here.");
+    // Passkeys belong to the address they were made on, so this address needs its own.
+    setTimeout(() => addKeySheet(null, true), 300);
+  } catch (e) {
+    S.linkCode = code;
+    renderYou();
+    toast("That move code didn't work (they last ten minutes). Make a new one on the old address, or use a recovery code.");
+  }
+}
+
 /* ------------------------------------------------------------------ events */
 const host = {
   state: () => S,
@@ -2631,6 +2714,8 @@ function wire() {
       if (to) setTimeout(() => to.scrollIntoView({block: "start", behavior: "smooth"}), 30);
       return;
     }
+    const mv = t.closest("[data-move]");
+    if (mv) { ev.preventDefault(); moveAcross(mv); return; }
     const ph = t.closest("[data-pin-hide]");
     if (ph && !ph.closest("#toast")) {
       pinHide(ph.dataset.pinHide, ph.getAttribute("aria-pressed") !== "true");
@@ -2838,7 +2923,7 @@ function wire() {
       else if (sorted) renderDeals();
     }
   });
-  window.addEventListener("hashchange", () => { const {kv} = parseHash(); if (kv.join || kv.link || kv.carry || kv.own !== undefined) handleHash(false); });
+  window.addEventListener("hashchange", () => { const {kv} = parseHash(); if (kv.join || kv.link || kv.move || kv.carry || kv.own !== undefined) handleHash(false); });
   // Portrait product photos fill the tile; packshots on white sit inside it.
   document.addEventListener("load", e => {
     const i = e.target;
@@ -2901,7 +2986,7 @@ async function init() {
   wire();
   const first = parseHash();
   S.view = VIEW_OF[first.view] || "for-you";
-  const acctReady = A.initAccount(host).then(async () => {
+  const acctReady = S.acctReady = A.initAccount(host).then(async () => {
     renderWho();
     if (A.acct.user) { try { S.notes = (await A.notes()).notes; } catch (e) { /* none yet */ } }
     if (S.data) { renderBanner(); if (S.view === "you") renderYou(); }
@@ -2934,6 +3019,7 @@ async function init() {
   const {kv} = parseHash();
   if (kv.item && !S.drawer) openDrawer(kv.item, {});
   acctReady.catch(() => {});
+  loadWhere();
   loadWeather();
   getJSON("shipping.json", null).then(d => { if (d && d.stores) { S.ship = d; bump(); if (S.view === "deals") renderDeals(); refreshDrawer(); } });
 }

@@ -11,7 +11,7 @@ MOCK=$!
 # A push service and price file stand-in, for price-drop alerts.
 node tests/mock-push.mjs 8797 > "$STATE/push.log" 2>&1 &
 PUSHMOCK=$!
-setsid npx wrangler dev --port 8799 --persist-to "$STATE" --var "INVITE_HASHES:$IH" --var "OWNER_INVITE_HASH:$IH" --var "REVIEW_HASHES:$RH" \
+setsid npx wrangler dev --port 8799 --local-upstream localhost:8799 --persist-to "$STATE" --var "INVITE_HASHES:$IH" --var "OWNER_INVITE_HASH:$IH" --var "REVIEW_HASHES:$RH" \
   --var "WEATHER_API:http://127.0.0.1:8798" --var "GEOCODE_API:http://127.0.0.1:8798" \
   --var "PUSH_TEST_ORIGIN:http://127.0.0.1:8797" --var "PRICES_API:http://127.0.0.1:8797/prices.json" > "$STATE/dev.log" 2>&1 &
 PID=$!
