@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15T06:15:59.664823Z",
+ "generated": "2026-12-15T09:09:41.327067Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -1640,11 +1640,11 @@
   ]
  },
  "drop": {
-  "date": "2026-12-13",
-  "at": "2026-12-13T09:02:26.323786Z",
-  "subject": "The Drop · Sun 13 Dec: nothing new today",
+  "date": "2026-12-15",
+  "at": "2026-12-15T09:09:41.327067Z",
+  "subject": "The Drop · Tue 15 Dec: Navy wool knit polo £99 (−40%) + 2 more picks, 1 new deal",
   "via": "smtp",
-  "images": 3,
-  "status": "waiting for today's review"
+  "images": 4,
+  "status": "sent"
  }
 }
