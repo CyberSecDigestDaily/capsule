@@ -29,13 +29,13 @@ export async function api(method, path, body) {
     res = await fetch(path, {method, credentials: "same-origin", cache: "no-store",
       headers: body !== undefined ? {"Content-Type": "application/json"} : {}, body: body !== undefined ? JSON.stringify(body) : undefined});
   } catch (e) {
-    throw new ApiError(0, "offline", "Can't reach Capsule's server. Check your connection.");
+    throw new ApiError(0, "offline", "Can't reach Next Piece's server. Check your connection.");
   }
   const text = await res.text();
   let data = null;
   try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
   if (!res.ok) throw new ApiError(res.status, (data && data.error) || "http_" + res.status, (data && data.message) || `The server returned an error (${res.status}).`);
-  if (!data || typeof data !== "object") throw new ApiError(res.status, "no_server", "This copy of Capsule has no server behind it.");
+  if (!data || typeof data !== "object") throw new ApiError(res.status, "no_server", "This copy of Next Piece has no server behind it.");
   return data;
 }
 
@@ -118,10 +118,10 @@ export function passkeyError(e, what) {
   const n = e && e.name;
   if (e instanceof ApiError) return e.message;
   if (n === "NotAllowedError") return /^signin/.test(what || "")
-    ? "No passkey was used: the prompt was closed, or your password manager has none for Capsule yet. No account yet? Use your invite under New here. Signed in on another device? Use a code from it, below."
+    ? "No passkey was used: the prompt was closed, or your password manager has none for Next Piece yet. No account yet? Use your invite under New here. Signed in on another device? Use a code from it, below."
     : "The passkey prompt was closed or timed out. Try again when you're ready, or pick another place to keep it.";
   if (n === "InvalidStateError") return "That password manager or device already has a passkey for this account.";
-  if (n === "SecurityError") return "Passkeys only work on Capsule's own address, over https.";
+  if (n === "SecurityError") return "Passkeys only work on Next Piece's own address, over https.";
   if (n === "NotSupportedError") return "This browser can't make a passkey. Try another browser, or sign in with a code.";
   if (n === "AbortError") return "Cancelled.";
   return (e && e.message) || "The passkey didn't work.";

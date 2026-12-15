@@ -34,7 +34,10 @@ const SEED = await seedFor(INVITE);
 
 // The owner's house rules: the scraper flags pieces (white, loud, logo brands, Claude's vetoes) that only his view hides.
 const houseKeys = new Set();
-const doctor = j => { j.items.forEach((x, i) => { if (i % 7 === 3) { x.h = ["white"]; houseKeys.add(x.k); } }); return j; };
+// Not pieces that are also today's finds: those come through the finder, which applies the house rules itself.
+const FINDS = JSON.parse(readFileSync(new URL("../docs/finds.json", import.meta.url), "utf8"));
+const findKeys = new Set([...(FINDS.finds || []), ...(FINDS.picks || [])].map(f => itemKey(f.url, f.variant)));
+const doctor = j => { j.items.forEach((x, i) => { if (i % 7 === 3 && !findKeys.has(x.k)) { x.h = ["white"]; houseKeys.add(x.k); } }); return j; };
 // A womenswear pool (pool-w.json): dresses, tops, skirts, heels and boots across styles, half in a UK 10.
 const W_STYLES = [["Velvet Corset", "Killstar"], ["Cut-Out Bodycon", "Oh Polly"], ["Floral Ruffle", "Rixo"], ["Seamless Sculpt", "TALA"],
   ["Crochet Fringe", "Lucy & Yak"], ["Tartan Studded", "The Ragged Priest"]];
@@ -178,8 +181,13 @@ ok(await phone.locator(`#fyGrid .card[data-key="${k1}"] .badge.loved`).count() =
 ok(/1 loved/.test(await phone.locator("#fyTally").textContent()), "the tally under the title counts it");
 await phone.locator("#toast .chip").first().click();
 await shot(phone, "04-loved");
-const k2 = await cards(phone).nth(1).getAttribute("data-key");
-await cards(phone).nth(1).locator("[data-act=nope]").click();
+// A piece whose colour it knows (the colour reason then offers to hide that colour everywhere).
+const POOL_BY_KEY = new Map(JSON.parse(readFileSync(new URL("../docs/pool.json", import.meta.url), "utf8")).items.map(x => [x.k, x]));
+const coloured = k => { const r = POOL_BY_KEY.get(k); return !!r && normItem(r, "pool").traits.some(t => t.startsWith("c:")); };
+const fyKeys = await cards(phone).evaluateAll(els => els.map(e => e.dataset.key));
+const i2 = Math.max(1, fyKeys.findIndex((k, i) => i >= 1 && coloured(k)));
+const k2 = fyKeys[i2];
+await cards(phone).nth(i2).locator("[data-act=nope]").click();
 await phone.waitForSelector(`#fyGrid .card[data-key="${k2}"] .gone`);
 ok(/won't see it/.test(await phone.locator(`#fyGrid .card[data-key="${k2}"] .gone`).textContent()), "✕ says it's hidden for good, with a reason picker");
 ok(/1 hidden/.test(await phone.locator("#fyTally").textContent()), "and the tally counts it");
@@ -187,8 +195,9 @@ await phone.locator(`#fyGrid .card[data-key="${k2}"] .gone [data-r=colour]`).cli
 ok(await phone.locator(`#fyGrid .card[data-key="${k2}"] .gone [data-r=colour]`).getAttribute("aria-pressed") === "true", "reason chip toggles");
 ok(await phone.locator(`#fyGrid .card[data-key="${k2}"] .gone [data-pin-hide]`).count() === 1, "the colour reason offers to hide that colour everywhere");
 await shot(phone, "05-nope");
-const k3 = await cards(phone).nth(2).getAttribute("data-key");
-await cards(phone).nth(2).locator("[data-act=menu]").click();
+const i3 = [2, 3, 4].find(i => i !== i2);
+const k3 = await cards(phone).nth(i3).getAttribute("data-key");
+await cards(phone).nth(i3).locator("[data-act=menu]").click();
 await phone.waitForSelector("#sheet:not([hidden]) .menu");
 await shot(phone, "06-menu");
 await phone.click("#sheet [data-act=save]");
@@ -447,6 +456,29 @@ ok(await desk.locator("#sheet[hidden]").count() === 1 && await desk.locator("#sc
 await desk.locator("#pAbout").scrollIntoViewIfNeeded();
 await shot(desk, "17-desk-about-you");
 
+section("Price-drop alerts and links from them");
+await desk.waitForSelector("#pAlerts #alertsBox");
+{
+  // Headless Chromium always answers "denied" for notifications, so this run sees the blocked message; a real browser
+  // that hasn't been asked yet gets the button.
+  const denied = await desk.evaluate(() => Notification.permission === "denied");
+  if (denied) await desk.waitForFunction(() => /blocked for this site/.test(document.querySelector("#alertsBox").textContent));
+  else await desk.waitForSelector("#alertsBox [data-you=alerts-on]");
+  ok(/still in your size/.test(await desk.locator("#pAlerts").textContent()), denied ? "the alerts panel explains itself, and says when the browser blocks them" : "the alerts panel explains itself and offers to turn them on here");
+}
+const swUrl = await desk.evaluate(() => navigator.serviceWorker.register("/sw.js", {scope: "/"}).then(r => navigator.serviceWorker.ready).then(r => r.active && r.active.scriptURL));
+ok(/\/sw\.js$/.test(swUrl || ""), "its service worker registers under the site's CSP", swUrl);
+await desk.goto(BASE + "/#deals&sort=drop");
+await desk.waitForSelector("#dealsGrid");
+ok(await desk.locator("#dealSort").inputValue() === "drop", "a several-pieces alert opens Deals sorted by drop");
+const alertKey = await desk.locator("#dealsGrid .card[data-key]").first().getAttribute("data-key");
+await desk.evaluate(k => navigator.serviceWorker.dispatchEvent(new MessageEvent("message", {data: {open: location.origin + "/#item=" + encodeURIComponent(k)}})), alertKey);
+await desk.waitForFunction(k => document.querySelector("#dBody") && document.querySelector("#dBody").dataset.key === k && !document.querySelector("#drawer").classList.contains("closed"), alertKey);
+ok(true, "tapping an alert while the site is open opens that piece");
+await desk.keyboard.press("Escape");
+await desk.goto(BASE + "/#for-you");
+await desk.waitForSelector("#fyGrid .card[data-key]");
+
 section("Search and sort");
 await desk.click(".tabs [data-view=for-you]");
 await desk.fill("#fyQ", "jacket");
@@ -483,7 +515,7 @@ state = await desk.evaluate(() => fetch("/api/state?since=0").then(r => r.json()
 ok(Object.values(state.cfg.closet || {}).some(v => v === "jeans|indigo|Raw selvedge jeans"), "and kept in the account", state.cfg.closet);
 await shot(desk, "18-desk-wardrobe");
 
-section("Invite a friend: their own Capsule, their sizes, none of the owner's stuff");
+section("Invite a friend: their own Next Piece, their sizes, none of the owner's stuff");
 await desk.click("#who");
 await desk.waitForSelector("#pInvite [data-you=invite-new]");
 await desk.click("#pInvite [data-you=invite-new]");

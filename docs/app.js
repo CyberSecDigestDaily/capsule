@@ -5,6 +5,7 @@
 import * as E from "./engine.js";
 import * as O from "./outfits.js";
 import * as A from "./account.js";
+import * as Alerts from "./alerts.js";
 
 /* ------------------------------------------------------------------ basics */
 const $ = id => document.getElementById(id);
@@ -1475,6 +1476,22 @@ function openDrawer(key, o = {}) {
     S.lingerT = setTimeout(() => { if (S.drawer === key) noteLinger(it); }, 8000);
   }
 }
+/* The shop's sleeve measurement against yours (pool pieces with a size chart). */
+function sleeveHTML(it, sc, m) {
+  if (!it.sleeves) return "";
+  const sl = sc && sc.sleeve, sec = body => `<div class="d-sec"><h3>Sleeve length</h3>${body}</div>`;
+  const from = f => (f === "cb" ? "from the back of the neck" : "from the shoulder seam");
+  if (!sl) {
+    const z = mySizes().top, raw = z && it.sleeves[z];
+    return raw ? sec(`<p class="soft">${raw}cm ${from(it.sleeveFrom)} in ${esc(z)}, by the shop's size chart. Add your height, or your Sleeve under You › Sizes and fit, and it checks it against yours.</p>`) : "";
+  }
+  const how = `The shop lists ${sl.raw}cm ${from(sl.from)} in ${esc(sl.size)}${sl.from === "cb" ? "" : `, about ${sl.have}cm from the back of the neck`}; you need ${m.reach ? `${sl.need}cm` : `about ${sl.need}cm (a guess from your height: set your Sleeve under You › Sizes and fit to make it exact)`}.`;
+  if (!sl.short) return sec(`<p>Should reach your wrist in ${esc(sl.size)}.</p><p class="soft">${how}</p>`);
+  // The next size up, if the shop lists it and it's long enough.
+  const up = E.SIZES[E.SIZES.indexOf(sl.size) + 1];
+  const next = up && it.sleeves[up] != null ? E.sleeveCheck(it, m, {top: up, outer: up}) : null;
+  return sec(`<p>Looks ${sl.approx ? "about " : ""}${Math.round(sl.need - sl.have)}cm short in the sleeve for you in ${esc(sl.size)}.</p><p class="soft">${how}${next ? ` The ${esc(up)} is ${next.short ? "short too" : `about ${next.have}cm`}.` : ""}</p>`);
+}
 function refreshDrawer() { if (S.drawer) { const it = itemOrPseudo(S.drawer); if (it) renderDrawer(it); } }
 function renderDrawer(it, focus) {
   const e = ent(it.key) || {}, m = model();
@@ -1529,7 +1546,7 @@ function renderDrawer(it, focus) {
     ${wheres.length ? `<div class="d-sec"><h3>Also in your size</h3><ul class="wheres">${wheres.map(o => `<li><a class="card-hit" href="#item=${encodeURIComponent(o.key)}" data-open data-swap>
       <span class="w-shop">${esc(o.store || o.brand || "")}</span><span class="w-col">${esc(cword(colourOfIt(o)) || "")}</span>
       <span class="w-pr num${o.price < (it.price ?? Infinity) - 0.5 ? " red" : ""}">${gbp(o.price)}${o.disc >= 10 ? ` <small>−${o.disc}%</small>` : ""}</span></a></li>`).join("")}</ul></div>` : ""}
-    ${fi ? `<div class="d-sec"><h3>Fit</h3><p>${verdict} ${esc(fi.note)}</p>${fi.reach ? `<p class="soft">${esc(fi.reach)}</p>` : ""}</div>` : ""}
+    ${fi ? `<div class="d-sec"><h3>Fit</h3><p>${verdict} ${esc(fi.note)}</p>${fi.reach ? `<p class="soft">${esc(fi.reach)}</p>` : ""}</div>` : sleeveHTML(it, sc, m)}
     ${it.why && it.kind === "pick" ? `<div class="d-sec"><h3>Why Claude picked it</h3><p>${esc(it.why)}</p></div>` : ""}
     ${it.note ? `<div class="d-sec"><h3>Why it's on the list</h3><p>${esc(it.note)}</p></div>` : ""}
     ${sc ? `<div class="d-sec"><h3>What it's reading</h3><p class="soft">${traitList(it)}</p></div>` : ""}
@@ -1595,11 +1612,11 @@ function renderYou() {
   // Account
   let acc = "";
   if (!server) {
-    acc = `<p>Your taps are saved in this browser${S.brief ? ", with your style brief" : ""}.${S.where ? ` Capsule's synced home is <a href="${esc(S.where)}">here</a>; open it to sign in and keep every device in step.` : " Accounts and syncing arrive with Capsule's new home."}</p>`;
+    acc = `<p>Your taps are saved in this browser${S.brief ? ", with your style brief" : ""}.${S.where ? ` Next Piece's synced home is <a href="${esc(S.where)}">here</a>; open it to sign in and keep every device in step.` : " Accounts and syncing arrive with Next Piece's new home."}</p>`;
   } else if (!u) {
     const invite = A.pendingInvite(), touch = matchMedia("(pointer: coarse)").matches;
     acc = invite ? `<p>Your invite is ready${S.brief ? " and your style brief is unlocked" : ""}. Pick a name, choose where to keep your passkey, and you're in. No password, no email.</p>
-      <div class="row"><input class="textin" id="handle" placeholder="Pick a name (3–20 letters or numbers)" autocomplete="username" aria-label="Your name on Capsule" maxlength="20" autocapitalize="off" spellcheck="false"></div>
+      <div class="row"><input class="textin" id="handle" placeholder="Pick a name (3–20 letters or numbers)" autocomplete="username" aria-label="Your name on Next Piece" maxlength="20" autocapitalize="off" spellcheck="false"></div>
       <h3 class="sub3">Keep the passkey in</h3>${wherePicker()}
       <div class="row"><button class="btn" data-you="signup">Create passkey</button></div>${pmTips()}
       <p class="soft mt">Next, a few optional questions about your size and build, so it can pick sizes and cuts that fit. <a href="privacy.html">What's stored</a>.</p>
@@ -1628,6 +1645,8 @@ function renderYou() {
   parts.unshift(P("pAcct", "Account", acc));
   // Your style: the answers behind the ranking.
   parts.push(P("pStyle", "Your style", styleBody()));
+  // Price-drop alerts: needs an account (the server sends them) and a browser that can show them.
+  if (u) parts.push(P("pAlerts", "Price-drop alerts", `<div id="alertsBox">${alertsBody()}</div>`));
   // Invites (the owner can let people in without editing any config).
   if (u && u.owner) parts.push(P("pInvite", "Invite people", `<p>Each link lets one person make an account. It works once and runs out after 14 days. Their account, taps and sizes are private to them.</p>
     <div class="row"><button class="btn" data-you="invite-new">Create an invite link</button></div><div id="inviteNew"></div><div class="list" id="inviteList"></div>`));
@@ -1679,7 +1698,35 @@ function renderYou() {
   box.innerHTML = parts.join("");
   box.querySelectorAll(".trait .bar i").forEach(i => { i.style.width = i.dataset.w + "%"; });
   if (u) loadDevices();
+  if (u) loadAlerts();
   if (u && u.owner) loadInvites();
+}
+/* The alerts panel: what this browser can do, and whether this device has them on. S.alerts: {on, devices} once known. */
+function alertsBody() {
+  const sup = Alerts.support(), a = S.alerts;
+  const what = `<p>A notification when something you love, like or saved gets cheaper than when you last saw it (by £2 and 5% or more) and is still in your size. Checked after each price update, between 7am and 10pm.</p>`;
+  if (sup === "ios-home") return what + `<p class="soft">On iPhone and iPad, alerts come through the Home Screen app: tap Share, then Add to Home Screen, open Next Piece from there and turn them on.</p>`;
+  if (sup === "none") return what + `<p class="soft">This browser can't show alerts. Chrome, Edge, Firefox and Safari can.</p>`;
+  if (sup === "blocked") return what + `<p class="soft">Notifications are blocked for this site. Allow them in your browser's settings for this site, then come back here.</p>`;
+  if (!a) return what + `<p class="soft">Checking this device…</p>`;
+  const others = Math.max(0, (a.devices || 0) - (a.on ? 1 : 0));
+  const elsewhere = others ? ` ${others === 1 ? "One other device has" : `${others} other devices have`} them on.` : "";
+  return what + (a.on ? `<p><b>On for this device.</b>${elsewhere}</p><div class="row"><button class="btn ghost small" data-you="alerts-test">Send a test</button><button class="btn ghost small" data-you="alerts-off">Turn off here</button></div>`
+    : `<p>${elsewhere ? elsewhere.trim() : "Off for this device."}</p><div class="row"><button class="btn" data-you="alerts-on">Turn on alerts here</button></div>`);
+}
+async function loadAlerts() {
+  const box0 = $("alertsBox");
+  if (S.alerts && Date.now() - (S.alertsAt || 0) < 20000) { if (box0) box0.innerHTML = alertsBody(); return; }
+  try {
+    const sub = await Alerts.prepare();
+    let d = null;
+    if (sub && !S.alertsSynced) { d = await Alerts.resync(sub); S.alertsSynced = true; }
+    else if (Alerts.support() === "ok") d = await Alerts.devices();
+    S.alerts = {on: !!sub, devices: d ? d.devices.length : 0};
+    S.alertsAt = Date.now();
+  } catch (e) { S.alerts = {on: false, devices: 0}; S.alertsAt = 0; }
+  const box = $("alertsBox");
+  if (box) box.innerHTML = alertsBody();
 }
 /* The style behind the ranking: the owner's private brief, the answers to the questions, or nothing yet. */
 function styleBody() {
@@ -2173,10 +2220,10 @@ async function youAction(what, btn) {
         const url = `${location.origin}/#link=${encodeURIComponent(r.code)}`;
         let qr = "";
         try { if (window.qrcode) { const q = window.qrcode(0, "M"); q.addData(url); q.make(); qr = `<img class="qr" alt="QR code to sign in another device" src="${q.createDataURL(5, 2)}">`; } } catch (e) { qr = ""; }
-        $("linkBox").innerHTML = `<div class="linkbox">${qr}<div><p class="code num">${esc(r.code)}</p><p class="soft">On the other device, open Capsule › You and enter this code, or scan the QR code. It works once, for ten minutes.</p></div></div>`;
+        $("linkBox").innerHTML = `<div class="linkbox">${qr}<div><p class="code num">${esc(r.code)}</p><p class="soft">On the other device, open Next Piece › You and enter this code, or scan the QR code. It works once, for ten minutes.</p></div></div>`;
         break;
       }
-      case "signout": await A.signOut(); S.notes = null; refreshAll(true); renderYou(); toast("Signed out. Your taps stay on this device."); break;
+      case "signout": await Alerts.forgetHere(true); await A.signOut(); S.notes = null; S.alerts = null; S.alertsSynced = false; refreshAll(true); renderYou(); toast("Signed out. Your taps stay on this device."); break;
       case "addkey": addKeySheet(btn); break;
       case "addkey-go": {
         const r = await A.addPasskey(S.pkWhere);
@@ -2190,6 +2237,8 @@ async function youAction(what, btn) {
       case "delete": {
         if (!confirmTwice(btn)) return;
         await A.deleteAccount();
+        await Alerts.forgetHere(false);
+        S.alerts = null; S.alertsSynced = false;
         toast("Account deleted. Your taps are still on this device.");
         renderYou();
         break;
@@ -2201,12 +2250,13 @@ async function youAction(what, btn) {
         try { if (window.qrcode) { const q = window.qrcode(0, "M"); q.addData(url); q.make(); qr = `<img class="qr" alt="QR code with the invite link" src="${q.createDataURL(5, 2)}">`; } } catch (e) { qr = ""; }
         $("inviteNew").innerHTML = `<div class="linkbox">${qr}<div><p>Send this link to the person you're inviting. It works once, until ${esc(new Date(r.expires * 1000).toLocaleDateString("en-GB", {day: "numeric", month: "short"}))}.</p>
           <div class="row"><input class="textin" id="inviteOut" readonly value="${esc(url)}" aria-label="Invite link"><button class="btn ghost small" data-you="invite-copy">Copy link</button></div>
-          <p class="soft">It's shown once: Capsule only keeps a fingerprint of it.</p></div></div>`;
+          <p class="soft">It's shown once: Next Piece only keeps a fingerprint of it.</p></div></div>`;
         loadInvites();
         break;
       }
       case "wipe": {
         if (!confirmTwice(btn, "Tap again to clear this device")) return;
+        await Alerts.forgetHere(!!A.acct.user);
         if (A.acct.user) await A.signOut();
         try { for (const k of [KEY, KEY_DEVICE, "capsule.join", "capsule.acct.v1"]) localStorage.removeItem(k); } catch (e) { /* private mode */ }
         location.replace(location.pathname + "#for-you");
@@ -2218,6 +2268,25 @@ async function youAction(what, btn) {
         setCfg(c => { c.resetAt = new Date().toISOString(); });
         refreshAll(true);
         toast("Starting afresh from your style brief.", {undo: () => { setCfg(c => { c.resetAt = prev; }); refreshAll(true); }});
+        break;
+      }
+      case "alerts-on": {
+        const r = await Alerts.turnOn();
+        S.alerts = {on: true, devices: r.devices.length};
+        $("alertsBox").innerHTML = alertsBody();
+        toast("Alerts on. You'll hear when something you like gets cheaper.");
+        break;
+      }
+      case "alerts-off": {
+        const r = await Alerts.turnOff();
+        S.alerts = {on: false, devices: r.devices.length};
+        $("alertsBox").innerHTML = alertsBody();
+        toast("Alerts off for this device.");
+        break;
+      }
+      case "alerts-test": {
+        const r = await Alerts.test();
+        toast(r.sent ? `Test sent to ${plural(r.sent, "device")}. It can take a minute.` : "The test didn't go through. Try turning alerts off and on again.");
         break;
       }
       case "wx-find": {
@@ -2253,6 +2322,13 @@ async function youAction(what, btn) {
   } catch (e) {
     // A spent or wrong invite: drop it, so the panel goes back to "New here?" with the reason showing.
     if (what === "signup" && e && e.code === "invite_needed") { A.forgetInvite(); renderBanner(); renderYou(); }
+    if (/^alerts-/.test(what)) {
+      const box = $("alertsBox");
+      if (box) box.innerHTML = alertsBody();
+      toast(e && e.name === "NotAllowedError" ? (Alerts.support() === "blocked" ? "Notifications are blocked for this site in your browser's settings." : "Alerts need your permission to show notifications.")
+        : e && e.message ? e.message : "Alerts couldn't be changed. Try again.");
+      return;
+    }
     accErr(A.passkeyError(e, what));
   } finally {
     if (btn && document.contains(btn)) btn.disabled = false;
@@ -2371,7 +2447,7 @@ function show(v, o = {}) {
   S.view = v;
   for (const id of ALL_VIEWS) $("view-" + id).hidden = id !== v;
   document.querySelectorAll("[data-view]").forEach(b => { if (b.dataset.view === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  document.title = v === "for-you" ? "Capsule" : `${(VIEWS.find(x => x[0] === v) || [v, "You"])[1]} · Capsule`;
+  document.title = v === "for-you" ? "Next Piece" : `${(VIEWS.find(x => x[0] === v) || [v, "You"])[1]} · Next Piece`;
   const want = "#" + HASH_OF[v];
   if (!o.keepHash && location.hash !== want && !/^#item=/.test(location.hash)) history.replaceState(null, "", want);
   if (S.data) {
@@ -2387,6 +2463,22 @@ function buildNav() {
 }
 
 /* ------------------------------------------------------------------ hash links */
+/* A link that picks the deals' order (#deals&sort=drop, from a price-drop alert). */
+function setDealSort(sort) {
+  if (!sort || !DEAL_SORTS.some(([k]) => k === sort)) return false;
+  S.deals.sort = sort;
+  S.deals.cat = "all";
+  S.rendered.deals = -1;
+  return true;
+}
+/* An alert tapped while the site is open: the service worker passes its link here. */
+function openFromAlert(url) {
+  let h = "";
+  try { const u = new URL(url, location.href); if (u.origin === location.origin) h = u.hash; } catch (e) { h = ""; }
+  if (!h) return;
+  history.replaceState(null, "", h);
+  handleHash(false);
+}
 function parseHash() {
   const raw = location.hash.slice(1), parts = raw.split("&").filter(Boolean), kv = {};
   let view = null;
@@ -2413,6 +2505,7 @@ async function handleHash(first) {
   if (kv.link) { S.linkCode = kv.link; clean = true; go = "you"; }
   if (kv.carry) { carryIn(kv.carry); clean = true; }
   if (kv.own !== undefined) { legacyOwn(kv.own, kv.reach); clean = true; go = go || "outfits"; }
+  if (view === "deals" && setDealSort(kv.sort)) clean = true;
   if (kv.item) {
     if (clean) history.replaceState(null, "", "#item=" + encodeURIComponent(kv.item));
     if (S.data) openDrawer(kv.item, {});
@@ -2498,7 +2591,7 @@ async function checkMoved() {
     const invite = kv.join || A.pendingInvite();
     if (invite) bits.push("join=" + encodeURIComponent(invite));
     if (Object.values(S.entries).some(E.reacted) || Object.keys(S.cfg.owned).length || S.cfg.reach) bits.push("carry=" + carryOut());
-    $("loading").textContent = "Capsule has moved. Taking you there…";
+    $("loading").textContent = "Next Piece has moved. Taking you there…";
     location.replace(w.url.replace(/#.*$/, "") + (bits.length ? "#" + bits.join("&") : ""));
     return true;
   } catch (e) { return false; }
@@ -2731,14 +2824,18 @@ function wire() {
     const a = map[e.key];
     if (a) { e.preventDefault(); trainGo(a[0], a[1]); }
   });
+  // A tapped price-drop alert, when the site is already open.
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", ev => { if (ev.data && typeof ev.data.open === "string") openFromAlert(ev.data.open); });
   window.addEventListener("popstate", () => {
     if (/^#item=/.test(location.hash)) {
       const k = parseHash().kv.item;
       if (k && k !== S.drawer) openDrawer(k, {});
     } else {
       if (S.drawer) closeDrawer(true);
-      const v = parseHash().view;
+      const {view: v, kv} = parseHash();
+      const sorted = v === "deals" && setDealSort(kv.sort);
       if (v && VIEW_OF[v] && VIEW_OF[v] !== S.view) show(v, {keepHash: true});
+      else if (sorted) renderDeals();
     }
   });
   window.addEventListener("hashchange", () => { const {kv} = parseHash(); if (kv.join || kv.link || kv.carry || kv.own !== undefined) handleHash(false); });

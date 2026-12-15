@@ -3,7 +3,7 @@
 
 import {randomToken, hmacHex, now, HttpError} from "./util.js";
 
-const SCHEMA_VERSION = "2";
+const SCHEMA_VERSION = "3";
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)`,
@@ -94,7 +94,28 @@ const SCHEMA = [
      created_at INTEGER NOT NULL,
      expires_at INTEGER NOT NULL
    ) WITHOUT ROWID`,
-  `CREATE INDEX IF NOT EXISTS invites_by ON invites(created_by, created_at)`
+  `CREATE INDEX IF NOT EXISTS invites_by ON invites(created_by, created_at)`,
+  // v3: price-drop alerts. One row per device with alerts on (the address and keys its browser's push service gave it),
+  // and the price each piece was at when we last told you, so the same drop isn't sent twice.
+  `CREATE TABLE IF NOT EXISTS push_subs (
+     endpoint TEXT PRIMARY KEY,
+     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     p256dh TEXT NOT NULL,
+     auth TEXT NOT NULL,
+     created_at INTEGER NOT NULL,
+     checked_at INTEGER NOT NULL DEFAULT 0,
+     sent_at INTEGER,
+     fails INTEGER NOT NULL DEFAULT 0,
+     device TEXT
+   )`,
+  `CREATE INDEX IF NOT EXISTS push_subs_user ON push_subs(user_id)`,
+  `CREATE TABLE IF NOT EXISTS push_sent (
+     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     item TEXT NOT NULL,
+     price REAL NOT NULL,
+     at INTEGER NOT NULL,
+     PRIMARY KEY (user_id, item)
+   ) WITHOUT ROWID`
 ];
 
 let ready = null, pepperValue = null;
@@ -151,6 +172,8 @@ export async function cleanup(env) {
     env.DB.prepare("DELETE FROM link_codes WHERE expires_at <= ?").bind(t),
     env.DB.prepare("DELETE FROM rl WHERE reset <= ?").bind(t),
     env.DB.prepare("DELETE FROM invites WHERE expires_at <= ? AND hash NOT IN (SELECT hash FROM invites_used)").bind(t - 30 * 86400),
-    env.DB.prepare("DELETE FROM notes WHERE created_at <= ?").bind(t - 120 * 86400)
+    env.DB.prepare("DELETE FROM notes WHERE created_at <= ?").bind(t - 120 * 86400),
+    env.DB.prepare("DELETE FROM push_subs WHERE fails >= 10").bind(),
+    env.DB.prepare("DELETE FROM push_sent WHERE at <= ?").bind(t - 120 * 86400)
   ]);
 }
