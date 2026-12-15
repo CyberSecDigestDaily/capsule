@@ -2,7 +2,7 @@
 
 (The repo, the Worker and the storage keys are still called `capsule`.) A wardrobe site that learns. It ranks ~3,500 pieces (menswear and womenswear) from ~48 vetted UK shops for each person's own taste and sizes, builds complete outfits around what they already own, finds the reductions worth having, and (for the owner) checks a watch list three times a day and emails the Drop on the days worth an email.
 
-Live: https://yournextpiece.co.uk/ (Cloudflare Worker `capsule`, D1 `capsule` in the EU jurisdiction; www goes to the bare domain). Help: support@yournextpiece.co.uk (Cloudflare Email Routing to the owner's inbox). The old addresses follow `docs/where.json`: the workers.dev one shows a banner that moves each signed-in device across, and https://cybersecdigestdaily.github.io/capsule/ forwards there, carrying any taps saved in that browser.
+Live: https://yournextpiece.co.uk/ (Cloudflare Worker `capsule`, D1 `capsule` in the EU jurisdiction; www goes to the bare domain). Help: support@yournextpiece.co.uk (a Proton Mail mailbox on the domain; DNS: Proton MX, SPF and DKIM, DMARC p=reject, DNSSEC). The old addresses follow `docs/where.json`: the workers.dev one shows a banner that moves each signed-in device across, and https://cybersecdigestdaily.github.io/capsule/ forwards there, carrying any taps saved in that browser.
 
 ## How it works
 
