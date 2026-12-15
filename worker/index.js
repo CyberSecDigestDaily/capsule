@@ -81,8 +81,10 @@ const text = (body, maxAge) => new Response(body, {headers: {"Content-Type": "te
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.protocol === "http:" && !/^(localhost|127\.)/.test(url.hostname)) {
-      return withHeaders(Response.redirect("https://" + url.host + url.pathname + url.search, 301), "api");
+    // https only, and www goes to the bare domain (only the page and the API reach the Worker; that's all www needs).
+    const www = url.hostname.startsWith("www.");
+    if ((url.protocol === "http:" && !/^(localhost|127\.)/.test(url.hostname)) || www) {
+      return withHeaders(Response.redirect("https://" + (www ? url.host.slice(4) : url.host) + url.pathname + url.search, 301), "api");
     }
     if (url.pathname === "/robots.txt") return withHeaders(text(ROBOTS_TXT, 86400), "api");
     if (url.pathname.startsWith("/api/")) {

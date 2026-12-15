@@ -513,6 +513,16 @@ ok(/Raw selvedge jeans/.test(await desk.locator("#owngrid").textContent()), "add
 await desk.waitForTimeout(1800);
 state = await desk.evaluate(() => fetch("/api/state?since=0").then(r => r.json()));
 ok(Object.values(state.cfg.closet || {}).some(v => v === "jeans|indigo|Raw selvedge jeans"), "and kept in the account", state.cfg.closet);
+const ownPics = await desk.locator("#owngrid img.ownpic").count();
+ok(ownPics >= 12, "the pieces you own show their shop photos", ownPics);
+const ownTiles = await desk.locator("#occasions .look .piece").evaluateAll(els => els.filter(e => e.querySelector(".pz.own")).map(e => !!e.querySelector("img")));
+ok(ownTiles.length > 0 && ownTiles.filter(Boolean).length * 2 >= ownTiles.length, "and looks show your pieces as photos, not drawings", ownTiles);
+await desk.selectOption("#ownRole", "jacket");
+await desk.click("#addOwn [data-sw=olive]");
+await desk.fill("#ownName", "Barbour Ashby");
+await desk.click("#addOwn button[type=submit]");
+await desk.waitForFunction(() => [...document.querySelectorAll("#owngrid .ownrow")].some(r => /Barbour Ashby/.test(r.textContent) && r.querySelector("img.ownpic")));
+ok(true, "a piece you add yourself borrows a photo when its name matches one");
 await shot(desk, "18-desk-wardrobe");
 
 section("Invite a friend: their own Next Piece, their sizes, none of the owner's stuff");
@@ -690,6 +700,29 @@ ok(await guest.locator("#editBlock:not([hidden])").count() === 0 && /Sign in/.te
 await guest.click("[data-onb=skip]");
 ok(await guest.locator("#welcome[hidden]").count() === 1, "or just browse");
 await shot(guest, "22-guest");
+
+section("Moving to the new address");
+// The old address (workers.dev in real life; moveTest stands in for it here) points to the new one in where.json.
+const NEW_HOME = BASE.replace("localhost", "127.0.0.1") + "/";
+await phone.route("**/where.json", r => r.fulfill({status: 200, contentType: "application/json", body: JSON.stringify({url: NEW_HOME})}));
+await phone.route("http://127.0.0.1:8799/**", r => r.fulfill({status: 200, contentType: "text/html", body: "<!doctype html><title>new home</title>"}));
+await phone.evaluate(() => { const d = JSON.parse(localStorage.getItem("capsule.v5.device") || "{}"); d.moveTest = 1; localStorage.setItem("capsule.v5.device", JSON.stringify(d)); });
+await phone.goto(BASE + "/#for-you");
+await phone.reload();
+await phone.waitForSelector("#banner:not([hidden]) [data-move]");
+ok(/has moved to/.test(await phone.locator("#banner").textContent()) && /Move this device/.test(await phone.locator("#banner [data-move]").textContent()),
+  "the old address says the site has moved and offers to move this device", await phone.locator("#banner").textContent());
+await phone.click("#banner [data-move]");
+await phone.waitForURL(/127\.0\.0\.1/, {timeout: 15000});
+const moveCode = decodeURIComponent((/move=([^&]+)/.exec(phone.url()) || [])[1] || "");
+ok(moveCode.length >= 8, "it goes to the new address with a one-time sign-in code", phone.url());
+const {page: mover} = await device("mover", {width: 390, height: 844});
+await mover.goto(BASE + "/#move=" + encodeURIComponent(moveCode));
+await mover.waitForSelector("#sheet:not([hidden])", {timeout: 20000});
+ok(/Add a passkey for this address/.test(await mover.locator("#sheet").textContent()), "where it signs you in and asks for a passkey for that address");
+const movedMe = await mover.evaluate(() => fetch("/api/me").then(r => r.json()));
+ok(movedMe && movedMe.user && movedMe.user.handle === "don", "as the same account", movedMe && movedMe.user);
+await mover.click("#sheet [data-close-sheet]");
 
 section("Console");
 ok(problems.length === 0, "no console errors or CSP violations", problems.slice(0, 6));

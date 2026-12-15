@@ -322,6 +322,8 @@ h2.sec small { font-stretch: 100%; font-size: 13px; font-weight: 500; color: var
 .owngroup label { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; font-size: 14px; cursor: pointer; }
 .owngroup input { accent-color: var(--ink); width: 16px; height: 16px; margin-top: 2px; flex: none; }
 .owngroup .src { color: var(--muted); font-size: 12px; }
+.ownpic { width: 34px; height: 34px; flex: none; object-fit: cover; border-radius: 4px; background: var(--chip); margin-top: -6px; margin-bottom: -6px; }
+.ownrow .ownpic { margin: -4px 0; }
 footer { border-top: 1px solid var(--rule); margin-top: 24px; }
 footer .in { max-width: 1440px; margin: 0 auto; padding: 26px var(--pad) 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; font-size: 13px; color: var(--muted); }
 

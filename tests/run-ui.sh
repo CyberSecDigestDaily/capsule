@@ -8,7 +8,7 @@ STATE=$(mktemp -d)
 # Open-Meteo stand-in (weather and towns), so the tests never leave the machine.
 node tests/mock-weather.mjs 8798 > "$STATE/mock.log" 2>&1 &
 MOCK=$!
-setsid npx wrangler dev --port 8799 --persist-to "$STATE" --var "INVITE_HASHES:$IH" --var "OWNER_INVITE_HASH:$IH" --var "REVIEW_HASHES:$RH" \
+setsid npx wrangler dev --port 8799 --local-upstream localhost:8799 --persist-to "$STATE" --var "INVITE_HASHES:$IH" --var "OWNER_INVITE_HASH:$IH" --var "REVIEW_HASHES:$RH" \
   --var "WEATHER_API:http://127.0.0.1:8798" --var "GEOCODE_API:http://127.0.0.1:8798" > "$STATE/dev.log" 2>&1 &
 PID=$!
 trap 'kill -- -$PID 2>/dev/null; kill $MOCK 2>/dev/null; sleep 1; rm -rf "$STATE"' EXIT
