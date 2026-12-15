@@ -907,14 +907,41 @@ def sleeve_table(body_html):
 VISION_TRAIT = re.compile(r"^(?:c|x|f|fit|det|st|sea|w):[a-z0-9-]{1,24}$")
 
 
+VISION_DIR = ROOT / "vision"
+VISION_KEEP_DAYS = 60
+
+
+def load_vision():
+    """Claude's photo looks: vision/YYYY-MM-DD.json, one file per daily review ({"d", "items": {key: [traits]}}), the
+    newest look at a piece winning. Files over VISION_KEEP_DAYS old are deleted (the workflow commits that), so a piece
+    still in the pool by then gets looked at again."""
+    seen = {}
+    if not VISION_DIR.is_dir():
+        return seen
+    cutoff = (uk_now().date() - dt.timedelta(days=VISION_KEEP_DAYS)).isoformat()
+    for f in sorted(VISION_DIR.glob("*.json")):
+        day = f.stem
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+            continue
+        if day < cutoff:
+            f.unlink()
+            continue
+        items = load(f, {}).get("items") or {}
+        if isinstance(items, dict):
+            for k, v in items.items():
+                if isinstance(v, list):
+                    seen[k] = v
+    return seen
+
+
 def apply_vision(pools):
-    seen = load(ROOT / "vision.json", {}).get("items") or {}
+    seen = load_vision()
     n = 0
     for dept in ("m", "w"):
         for rec in pools[dept].get("items", []):
-            e = seen.get(rec.get("k"))
-            if isinstance(e, dict) and isinstance(e.get("v"), list):
-                rec["vi"] = [t for t in e["v"] if isinstance(t, str) and VISION_TRAIT.match(t)][:24]
+            v = seen.get(rec.get("k"))
+            if v is not None:
+                rec["vi"] = [t for t in v if isinstance(t, str) and VISION_TRAIT.match(t)][:24]
                 n += 1
     return n
 

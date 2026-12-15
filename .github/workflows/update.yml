@@ -12,7 +12,7 @@ on:
     branches: [main]
     # Editing the watch list / rules re-checks immediately; editing the site or the Worker republishes it.
     # Data commits (docs/*.json from this workflow) don't retrigger.
-    paths: ["items.json", "finder.json", "picks.json", "wardrobe.json", "vision.json", "scraper.py", ".github/workflows/update.yml",
+    paths: ["items.json", "finder.json", "picks.json", "wardrobe.json", "vision.json", "vision/**", "scraper.py", ".github/workflows/update.yml",
             "docs/*.js", "docs/*.html", "docs/*.css", "docs/_headers", "docs/seed.enc", "docs/where.json", "docs/manifest.webmanifest",
             "docs/*.png", "docs/fonts/**", "docs/vendor/**", "worker/**", "wrangler.jsonc", "package.json", "package-lock.json", "tests/*.mjs"]
   workflow_dispatch: # manual "Run workflow" button
@@ -43,7 +43,7 @@ jobs:
           scrape=1
           if [ "$EVENT" = "push" ]; then
             if changed=$(git diff --name-only "$BEFORE" "$AFTER" 2>/dev/null); then
-              echo "$changed" | grep -qE '^(items|finder|picks|wardrobe|vision)\.json$|^scraper\.py$|^\.github/workflows/update\.yml$' || scrape=0
+              echo "$changed" | grep -qE '^(items|finder|picks|wardrobe|vision)\.json$|^vision/|^scraper\.py$|^\.github/workflows/update\.yml$' || scrape=0
             fi
           fi
           echo "scrape=$scrape" >> "$GITHUB_OUTPUT"
@@ -70,6 +70,7 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data.json docs/history.json docs/finds.json docs/drop.html docs/pool.json docs/pool-w.json docs/shipping.json docs/prices.json
+          git add -A vision  # photo-check days over 60 days old are deleted by the checker
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Price/stock update $(date -u +%Y-%m-%dT%H:%MZ)"
           # Rebase onto anything pushed meanwhile (Claude's daily review, manual edits).

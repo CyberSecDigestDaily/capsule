@@ -1,5 +1,5 @@
 {
- "_about": "Claude's daily photo check of pool pieces (the review task writes it with tools/sheets.py; the price check copies each piece's traits into docs/pool.json as \"vi\"). items: pool key (\"k\" in docs/pool.json) -> {\"v\": [traits], \"d\": date looked at}. An empty list means looked at, nothing to add. Record what the PHOTO shows that the title may not: the colour as it really looks (c:, one), patterns and textures (x:; x:graphic for any print, motif, artwork or slogan), visible fabric (f:), the cut on the model or flat (fit:), details (det:logo for a logo or badge bigger than a small label, det:smalllogo for a small or tonal one, det:hood, det:chunky for chunky-soled shoes...), the overall vibe (st:, one or two) and w:washed for a washed or faded look. Only names from vocab (the site ignores anything else); vocab mirrors VISION in docs/engine.js, keep them in step.",
+ "_about": "The vocabulary for Claude's daily photo check of pool pieces. The review task looks at contact sheets made by tools/sheets.py and records what each photo shows in vision/YYYY-MM-DD.json (one small file per day: {\"d\", \"items\": {pool key: [traits]}}; an empty list means looked at, nothing to add). The price check copies the newest look at each piece into docs/pool.json as \"vi\" and drops day files over 60 days old. Record what the PHOTO shows that the title may not: the colour as it really looks (c:, one), patterns and textures (x:; x:graphic for any print, motif, artwork or slogan), visible fabric (f:), the cut on the model or flat (fit:), details (det:logo for a logo or badge bigger than a small label, det:smalllogo for a small or tonal one, det:hood, det:chunky for chunky-soled shoes...), the overall vibe (st:, one or two) and w:washed for a washed or faded look. Describe the garment for everyone, not one person's taste. Only names from vocab (the site ignores anything else); vocab mirrors VISION in docs/engine.js, keep them in step.",
  "vocab": {
   "c": [
    "charcoal",
@@ -161,6 +161,5 @@
   "w": [
    "washed"
   ]
- },
- "items": {}
+ }
 }
