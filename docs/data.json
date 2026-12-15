@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15T12:15:55.540104Z",
+ "generated": "2026-12-15T14:38:28.225190Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -1183,7 +1183,7 @@
   }
  ],
  "wardrobe": {
-  "_about": "Don's wardrobe staples (shown only to the owner on the site) and the occasions outfits are built for. The site's occasions live in docs/outfits.js (DEFAULT_FORMULAS) and are copied here for the Drop email's progress line and Claude's review: keep the two in step. Slots marked optional (or with a season) only join a look when they help. Roles must match the engine's roles.",
+  "_about": "Don's wardrobe staples (shown only to the owner on the site) and the occasions outfits are built for. The site's occasions live in docs/outfits.js (DEFAULT_FORMULAS) and are copied here for the Drop email's progress line and Claude's review: keep the two in step. Slots marked optional (or with a season) only join a look when they help. Roles must match the engine's roles. Staples may carry brand, colour (one of the site's colour names), img (the shop's product photo, shown in looks and Your wardrobe instead of a drawing) and url (where the photo came from). Pieces people add themselves pick up a staple's photo when their name matches it.",
   "role_labels": {
    "jacket": "Jackets",
    "overshirt": "Overshirts",
@@ -1210,31 +1210,51 @@
     "id": "s1",
     "name": "adidas Samba OG, white",
     "role": "trainer",
-    "owned": true
+    "owned": true,
+    "brand": "adidas",
+    "colour": "white",
+    "img": "https://cdn.shopify.com/s/files/1/0321/4373/6963/products/P88807_F_ADIDAS-SAMBA-OG---CLOUD-WHITE-CORE-BLACK-CLEAR-GRANITE_AW22_GOODHOOD__17147.jpg",
+    "url": "https://goodhoodstore.com/products/adidas-samba-og-cloud-white-core-black-clear-granite"
    },
    {
     "id": "s2",
     "name": "Dr. Martens, brushed brown leather",
     "role": "boot",
-    "owned": true
+    "owned": true,
+    "brand": "Dr. Martens",
+    "colour": "brown",
+    "img": "https://cdn.shopify.com/s/files/1/2577/9994/files/NX_11822203_3997625b-8fc4-49d9-964d-8d8cc119b8d8.jpg",
+    "url": "https://jeanstore.co.uk/products/dr-martens-1460-crazy-horse-leather-boots-dark-brown"
    },
    {
     "id": "s3",
     "name": "Dr. Martens, black",
     "role": "boot",
-    "owned": true
+    "owned": true,
+    "brand": "Dr. Martens",
+    "colour": "black",
+    "img": "https://cdn.shopify.com/s/files/1/2577/9994/files/NX_11822006_ac624730-830a-4066-9fa3-8c69e90e0189.jpg",
+    "url": "https://jeanstore.co.uk/products/dr-martens-1460-smooth-leather-boots-black"
    },
    {
     "id": "s4",
     "name": "Vans Era, black/white",
     "role": "trainer",
-    "owned": true
+    "owned": true,
+    "brand": "Vans",
+    "colour": "black",
+    "img": "https://cdn.shopify.com/s/files/1/0695/5689/5834/files/206917_gallery_1.jpg",
+    "url": "https://www.prodirectsport.com/products/vans-ua-era-black-mens-shoes-206917"
    },
    {
     "id": "s5",
     "name": "Nike Air Max 95, black",
     "role": "trainer",
-    "owned": true
+    "owned": true,
+    "brand": "Nike",
+    "colour": "black",
+    "img": "https://cdn.shopify.com/s/files/1/0321/4373/6963/files/Levels_1-068_64abdcd4-9ac9-4261-b3e2-96fb60029c74.jpg",
+    "url": "https://goodhoodstore.com/products/nike-air-max-95-qs-big-bubble-leather-black-black-black"
    },
    {
     "id": "s6",
@@ -1249,8 +1269,13 @@
    },
    {
     "id": "s8",
-    "name": "Dark indigo jeans you already have",
-    "role": "jeans"
+    "name": "Levi's 502, dark indigo",
+    "role": "jeans",
+    "owned": true,
+    "brand": "Levi's",
+    "colour": "indigo",
+    "img": "https://cdn.shopify.com/s/files/1/2577/9994/files/MB_29507-0280_LSE_CM_D1.jpg",
+    "url": "https://jeanstore.co.uk/products/levis%C2%AE-502-regular-tapered-mens-jeans-rock-cod"
    },
    {
     "id": "s9",
@@ -1259,13 +1284,23 @@
    },
    {
     "id": "s10",
-    "name": "Hoodie or sweatshirt you already have",
-    "role": "sweat"
+    "name": "Community Clothing raglan sweatshirt, grey marl",
+    "role": "sweat",
+    "owned": true,
+    "brand": "Community Clothing",
+    "colour": "grey",
+    "img": "https://cdn.shopify.com/s/files/1/2530/3930/files/Male_Raglan-Sweatshirt_Grey_Editorial-Thigh-Up-Front-3.jpg",
+    "url": "https://communityclothing.co.uk/products/mens-raglan-sweatshirt-grey-marl"
    },
    {
     "id": "s11",
-    "name": "Chinos you already have",
-    "role": "chino"
+    "name": "Community Clothing relaxed chinos, navy",
+    "role": "chino",
+    "owned": true,
+    "brand": "Community Clothing",
+    "colour": "navy",
+    "img": "https://cdn.shopify.com/s/files/1/2530/3930/files/Male_Relaxed-Chino_Navy_Full-Body-Front.jpg",
+    "url": "https://communityclothing.co.uk/products/mens-relaxed-chinos-navy-01"
    },
    {
     "id": "s12",
@@ -1281,13 +1316,71 @@
     "id": "s14",
     "name": "Blundstone 584, rustic brown",
     "role": "boot",
-    "owned": true
+    "owned": true,
+    "brand": "Blundstone",
+    "colour": "brown",
+    "img": "https://cdn.shopify.com/s/files/1/0255/2813/9827/files/BLU584-220UK_UNISEX_1.jpg",
+    "url": "https://www.blundstone.co.uk/products/blundstone-584-rustic-brown"
    },
    {
     "id": "s15",
     "name": "Uniqlo HEATTECH ribbed beanie, beige",
     "role": "beanie",
-    "owned": true
+    "owned": true,
+    "brand": "Uniqlo",
+    "colour": "oatmeal",
+    "img": "https://image.uniqlo.com/UQ/ST3/WesternCommon/imagesgoods/486191/item/goods_31_486191_3x4.jpg",
+    "url": "https://www.uniqlo.com/uk/en/products/E486191-000/00?colorDisplayCode=31"
+   },
+   {
+    "id": "s16",
+    "name": "Barbour Ashby waxed jacket, olive",
+    "role": "jacket",
+    "owned": true,
+    "brand": "Barbour",
+    "colour": "olive",
+    "img": "https://www.barbour.com/dw/image/v2/blcl_prd/on/demandware.static/-/Sites-master-catalog/default/dwd90e38d7/images/MWX0339OL71/MWX0339OL71_02flat.jpg?sw=700",
+    "url": "https://www.barbour.com/gb/ashby-waxed-jacket-MWX0339OL71.html"
+   },
+   {
+    "id": "s17",
+    "name": "Universal Works Parachute Field Jacket, navy",
+    "role": "jacket",
+    "owned": true,
+    "brand": "Universal Works",
+    "colour": "navy",
+    "img": "https://cdn.shopify.com/s/files/1/1869/0703/files/Universal-Works-SS26-ecom-03.jpg",
+    "url": "https://onsclothing.com/products/mtp2641c-parachute-field-jacket-universal-works"
+   },
+   {
+    "id": "s18",
+    "name": "Community Clothing raglan sweatshirt, bottle green",
+    "role": "sweat",
+    "owned": true,
+    "brand": "Community Clothing",
+    "colour": "bottle-green",
+    "img": "https://cdn.shopify.com/s/files/1/2530/3930/files/Mens_Raglan-Sweatshirt_Bottle-Green_Thigh-Up-Front.jpg",
+    "url": "https://communityclothing.co.uk/products/jl-drop-shoulder-sweatshirt-bottle-green"
+   },
+   {
+    "id": "s19",
+    "name": "Community Clothing raglan sweatshirt, navy",
+    "role": "sweat",
+    "owned": true,
+    "brand": "Community Clothing",
+    "colour": "navy",
+    "img": "https://cdn.shopify.com/s/files/1/2530/3930/files/Male_Raglan-Sleeve-Sweatshirt_Navy_Mannequin_Portrait_8443e4eb-fb4a-456d-a0e3-84c7ae096b86.jpg",
+    "url": "https://communityclothing.co.uk/products/mens-raglan-sweatshirt-navy"
+   },
+   {
+    "id": "s20",
+    "name": "M&S stretch chinos, fawn",
+    "role": "chino",
+    "owned": true,
+    "brand": "M&S",
+    "colour": "tan",
+    "img": "https://assets.digitalcontent.marksandspencer.app/image/upload/w_700,q_auto,f_auto/SD_03_T17_6614M_GD_X_EC_0",
+    "url": "https://www.marksandspencer.com/regular-fit-stretch-chinos/p/clp60742138?color=FAWN"
    }
   ],
   "formulas": [
