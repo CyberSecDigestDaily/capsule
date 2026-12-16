@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15T18:15:54.449460Z",
+ "generated": "2026-12-16T01:23:55.729972Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -71,12 +71,7 @@
    "category": "Mid-layers & Knits",
    "why": "Knits are still the biggest gap with none bought, and this is a proper one: 100% wool in a flecked navy with a short three-button placket, ribbed cuffs and hem, and only a small woven label. It is 40% off at £99 (was £165) and L is the last size left. Wear it with the fawn chinos and brown Docs for the office, or the 502s and Chelsea boots on a date.",
    "store": "peggsandson.com",
-   "image": "https://cdn.shopify.com/s/files/1/0754/2292/5113/files/1K3C5992_ffc8e261-3299-4ab8-8f5f-c625fde271b6.jpg?v=1789132014",
-   "price_now": 99.0,
-   "in_stock": true,
-   "discount_pct": 40,
-   "was": 165.0,
-   "verified": "2026-12-15",
+   "verify_error": "HTTP Error 404: Not Found",
    "since": "2026-12-15",
    "start_price": 99.0
   },
@@ -96,7 +91,7 @@
    "in_stock": true,
    "discount_pct": 50,
    "was": 140.0,
-   "verified": "2026-12-15",
+   "verified": "2026-12-16",
    "since": "2026-12-15",
    "start_price": 70.0
   },
@@ -117,7 +112,7 @@
    "in_stock": true,
    "discount_pct": 0,
    "was": null,
-   "verified": "2026-12-15",
+   "verified": "2026-12-16",
    "since": "2026-12-15",
    "start_price": 14.9
   }
