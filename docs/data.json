@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16T06:15:55.048786Z",
+ "generated": "2026-12-16T09:04:33.324355Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -1733,11 +1733,11 @@
   ]
  },
  "drop": {
-  "date": "2026-12-15",
-  "at": "2026-12-15T09:09:41.327067Z",
-  "subject": "The Drop · Tue 15 Dec: Navy wool knit polo £99 (−40%) + 2 more picks, 1 new deal",
+  "date": "2026-12-16",
+  "at": "2026-12-16T09:04:33.324355Z",
+  "subject": "The Drop · Wed 16 Dec: Grey marl merino crew £112 (−30%) + 2 more picks",
   "via": "smtp",
-  "images": 4,
-  "status": "waiting for today's review"
+  "images": 6,
+  "status": "sent"
  }
 }

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16T06:15:55.048786Z",
+ "generated": "2026-12-16T09:04:33.324355Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -61,19 +61,24 @@
  ],
  "picks": [
   {
-   "date": "2026-12-15",
-   "brand": "Beams Plus",
-   "name": "Knit Polo Nep 9G, navy",
-   "short": "Navy wool knit polo",
-   "url": "https://peggsandson.com/products/products-knit-polo-nep-9g-navy-25229",
+   "date": "2026-12-16",
+   "brand": "Albam",
+   "name": "Daily Crew Knit, grey marl",
+   "short": "Grey marl merino crew",
+   "url": "https://albamclothing.com/products/daily-crew-knit-grey-marl",
    "size": "L",
-   "price": 99.0,
+   "price": 112.0,
    "category": "Mid-layers & Knits",
-   "why": "Knits are still the biggest gap with none bought, and this is a proper one: 100% wool in a flecked navy with a short three-button placket, ribbed cuffs and hem, and only a small woven label. It is 40% off at £99 (was £165) and L is the last size left. Wear it with the fawn chinos and brown Docs for the office, or the 502s and Chelsea boots on a date.",
-   "store": "peggsandson.com",
-   "verify_error": "HTTP Error 404: Not Found",
-   "since": "2026-12-15",
-   "start_price": 99.0
+   "why": "Knits are still the biggest gap with none bought, and the navy Beams polo has sold out. This is a 7-gauge merino-blend crew in grey marl with a 1x1 rib, rinse washed and made in Portugal, no branding, 30% off at £112 (was £160) with L in stock. The cut is relaxed but sits cleanly, so wear it over a tee with the 502s and Wallabees, or with the fawn chinos and Chelsea boots for the office.",
+   "store": "Albam",
+   "image": "https://cdn.shopify.com/s/files/1/1429/1636/files/ALM31930-019-001_16a211f3-1d8c-4f7c-aaa9-22472e871c10.jpg?v=1785508723",
+   "price_now": 112.0,
+   "in_stock": true,
+   "discount_pct": 30,
+   "was": 160.0,
+   "verified": "2026-12-16",
+   "since": "2026-12-16",
+   "start_price": 112.0
   },
   {
    "date": "2026-12-15",
@@ -117,7 +122,7 @@
    "start_price": 14.9
   }
  ],
- "picks_updated": "2026-12-15",
+ "picks_updated": "2026-12-16",
  "errors": [],
  "candidates": []
 }
