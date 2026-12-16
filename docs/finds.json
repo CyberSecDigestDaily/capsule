@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16T12:15:56.405817Z",
+ "generated": "2026-12-16T18:16:03.261132Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -124,5 +124,50 @@
  ],
  "picks_updated": "2026-12-16",
  "errors": [],
- "candidates": []
+ "candidates": [
+  {
+   "key": "parasolstore.co.uk/barbour-horseford-half-zip-jumper-olive",
+   "first_seen": "2026-12-16",
+   "store": "Parasol Store",
+   "brand": "Barbour",
+   "name": "Horseford Half-Zip Jumper Olive",
+   "image": "https://cdn.shopify.com/s/files/1/0581/4439/1351/files/BarbourHorsefordHalf-ZipJumperOlive_1.jpg?v=1705320006",
+   "url": "https://parasolstore.co.uk/products/barbour-horseford-half-zip-jumper-olive",
+   "category": "Mid-layers & Knits",
+   "price": 60.0,
+   "was": 109.0,
+   "discount_pct": 45,
+   "size": "L",
+   "colour": "olive",
+   "tier": "deal",
+   "score": 56.7,
+   "role": "knit",
+   "why": "45% off at Parasol Store · L in stock · olive · mid-layers & knits",
+   "fit_words": [],
+   "composition": "100% wool",
+   "desc": "crafted from pure lambswool in a nod to its country-inspired origins, the barbour horseford half-zip jumper offers unrivalled warmth, making it ideal for outdoor pursuits. each yarn has been twisted for extra softness, while the half-zip fastening makes it easy to regulate body temperature. . 100% w"
+  },
+  {
+   "key": "parasolstore.co.uk/clarks-originals-wallabee-boot-maple-suede",
+   "first_seen": "2026-12-16",
+   "store": "Parasol Store",
+   "brand": "Clarks Originals",
+   "name": "Wallabee Boot Maple Suede",
+   "image": "https://cdn.shopify.com/s/files/1/0581/4439/1351/files/ClarksOriginalsWallabeeBootMapleSuede3_77746b6a-0719-4dc1-b903-089ee555d5ab.jpg?v=1756293089",
+   "url": "https://parasolstore.co.uk/products/clarks-originals-wallabee-boot-maple-suede",
+   "category": "Footwear",
+   "price": 99.0,
+   "was": 140.0,
+   "discount_pct": 29,
+   "size": "UK 10",
+   "colour": "maple",
+   "tier": "deal",
+   "score": 29.8,
+   "role": "wallabee",
+   "why": "29% off at Parasol Store · UK 10 in stock · maple · footwear",
+   "fit_words": [],
+   "composition": null,
+   "desc": "the iconic wallabee boot from clarks originals has become a timeless classic, boasting a quality moccasin construction in a simple yet stylish design. lace-up for an everyday casual look and walk comfortably for miles on clarks originals signature crepe sole. suede upper. leather lining. boot. crepe"
+  }
+ ]
 }
