@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-18T12:15:59.266662Z",
+ "generated": "2026-12-18T16:51:25.964224Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -421,7 +421,8 @@
    "alt_sizes": [
     "XS",
     "S",
-    "M"
+    "M",
+    "XL"
    ],
    "signal": "SOLD OUT",
    "low": 35.0,
