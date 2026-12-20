@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-20T06:15:56.934123Z",
+ "generated": "2026-12-20T10:57:27.755816Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -93,7 +93,7 @@
    "store": "Parasol Store",
    "image": "https://cdn.shopify.com/s/files/1/0581/4439/1351/files/BarbourHorsefordHalf-ZipJumperOlive_1.jpg?v=1705320006",
    "price_now": 60.0,
-   "in_stock": true,
+   "in_stock": false,
    "discount_pct": 45,
    "was": 109.0,
    "verified": "2026-12-20",
