@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T12:15:58.023029Z",
+ "generated": "2026-12-22T18:04:06.474882Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -528,11 +528,11 @@
    "in_stock": true,
    "alt_sizes": [
     "W28 L32",
+    "W30 L30",
     "W30 L32",
     "W31 L30",
     "W31 L32",
-    "W31 L34",
-    "W32 L30"
+    "W31 L34"
    ],
    "signal": "WATCHING",
    "low": 76.0,

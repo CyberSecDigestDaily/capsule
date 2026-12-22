@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T12:15:58.023029Z",
+ "generated": "2026-12-22T18:04:06.474882Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -19,6 +19,25 @@
    "score": 68.9,
    "role": "jacket",
    "why": "50% off at Community Clothing · L in stock · stone · jackets & overshirts"
+  },
+  {
+   "key": "finisterre.com/mens-organic-cotton-resurge-jacket-indigo-grey",
+   "first_seen": "2026-12-22",
+   "store": "Finisterre",
+   "brand": "Finisterre",
+   "name": "Resurge Denim Jacket",
+   "image": "https://cdn.shopify.com/s/files/1/1074/5128/files/resurge-denim-edit04_e96e7eac-07a5-4ed5-91f2-b074737fcfc9.jpg?v=1773744791",
+   "url": "https://finisterre.com/products/mens-organic-cotton-resurge-jacket-indigo-grey",
+   "category": "Jackets & Overshirts",
+   "price": 78.0,
+   "was": 155.0,
+   "discount_pct": 50,
+   "size": "L",
+   "colour": "indigo",
+   "tier": "deal",
+   "score": 56.3,
+   "role": "jacket",
+   "why": "50% off at Finisterre · L in stock · indigo · jackets & overshirts"
   },
   {
    "key": "walklondonshoes.co.uk/lambeth-chelsea-boot-brown-suede",
@@ -103,5 +122,50 @@
  ],
  "picks_updated": "2026-12-22",
  "errors": [],
- "candidates": []
+ "candidates": [
+  {
+   "key": "albamclothing.com/dudley-zip-through-fleece-jacket-dark-navy",
+   "first_seen": "2026-12-22",
+   "store": "Albam",
+   "brand": "Albam Clothing",
+   "name": "Dudley Zip Through Fleece Jacket in Dark Navy",
+   "image": "https://cdn.shopify.com/s/files/1/1429/1636/files/ALM31930-019-00141.jpg?v=1785508143",
+   "url": "https://albamclothing.com/products/dudley-zip-through-fleece-jacket-dark-navy",
+   "category": "Jackets & Overshirts",
+   "price": 113.0,
+   "was": 225.0,
+   "discount_pct": 50,
+   "size": "L",
+   "colour": "dark navy",
+   "tier": "deal",
+   "score": 66.6,
+   "role": "fleece",
+   "why": "50% off at Albam · L in stock · dark navy · jackets & overshirts",
+   "fit_words": [],
+   "composition": "100% polyester, 100% cotton",
+   "desc": "the dudley fleece is a versatile layer that works for most of the year. wear it under a jacket when the temperature drops or on its own through the changing seasons. the soft finish gives it an easy, broken-in feel from the very first wear.. we've fully lined the fleece with cotton for added comfort"
+  },
+  {
+   "key": "albamclothing.com/dudley-zip-through-fleece-jacket-ecru",
+   "first_seen": "2026-12-22",
+   "store": "Albam",
+   "brand": "Albam Clothing",
+   "name": "Dudley Zip Through Fleece Jacket in Ecru",
+   "image": "https://cdn.shopify.com/s/files/1/1429/1636/files/ALM31930-019-00136.jpg?v=1785508113",
+   "url": "https://albamclothing.com/products/dudley-zip-through-fleece-jacket-ecru",
+   "category": "Jackets & Overshirts",
+   "price": 113.0,
+   "was": 225.0,
+   "discount_pct": 50,
+   "size": "L",
+   "colour": "ecru",
+   "tier": "deal",
+   "score": 56.6,
+   "role": "fleece",
+   "why": "50% off at Albam · L in stock · ecru · jackets & overshirts",
+   "fit_words": [],
+   "composition": "100% polyester, 100% cotton",
+   "desc": "the dudley fleece is a versatile layer that works for most of the year. wear it under a jacket when the temperature drops or on its own through the changing seasons. the soft finish gives it an easy, broken-in feel from the very first wear.. we've fully lined the fleece with cotton for added comfort"
+  }
+ ]
 }
