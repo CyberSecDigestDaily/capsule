@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T06:16:01.134762Z",
+ "generated": "2026-12-23T09:25:44.765002Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -19,6 +19,25 @@
    "score": 68.9,
    "role": "jacket",
    "why": "50% off at Community Clothing · L in stock · stone · jackets & overshirts"
+  },
+  {
+   "key": "albamclothing.com/dudley-zip-through-fleece-jacket-dark-navy",
+   "first_seen": "2026-12-23",
+   "store": "Albam",
+   "brand": "Albam Clothing",
+   "name": "Dudley Zip Through Fleece Jacket in Dark Navy",
+   "image": "https://cdn.shopify.com/s/files/1/1429/1636/files/ALM31930-019-00141.jpg?v=1785508143",
+   "url": "https://albamclothing.com/products/dudley-zip-through-fleece-jacket-dark-navy",
+   "category": "Jackets & Overshirts",
+   "price": 113.0,
+   "was": 225.0,
+   "discount_pct": 50,
+   "size": "L",
+   "colour": "dark navy",
+   "tier": "deal",
+   "score": 66.6,
+   "role": "fleece",
+   "why": "50% off at Albam · L in stock · dark navy · jackets & overshirts"
   },
   {
    "key": "finisterre.com/mens-organic-cotton-resurge-jacket-indigo-grey",
@@ -80,15 +99,35 @@
  ],
  "picks": [
   {
+   "date": "2026-12-23",
+   "brand": "Nike SB",
+   "name": "Zoom Janoski OG+, cool grey",
+   "short": "Grey suede Janoski",
+   "url": "https://routeone.co.uk/products/nike-sb-zoom-janoski-og-plus-skate-shoes-cool-grey-white-cool-grey-001184047",
+   "size": "UK 10",
+   "price": 42.5,
+   "category": "Footwear",
+   "why": "A sale-watch piece at half price: £42.50, down from £84.95 and well under the £60 target, with UK 10 still in stock. Tonal grey suede on a gum sole is the skate classic the trainer rack is missing alongside the Sambas. Wear it with the 502s and a grey marl sweat on weekends, or the olive chinos on camera walks.",
+   "store": "Route One",
+   "image": "https://cdn.shopify.com/s/files/1/0274/4293/7933/files/001184047.jpg?v=1750429497",
+   "price_now": 42.5,
+   "in_stock": false,
+   "discount_pct": 50,
+   "was": 84.95,
+   "verified": "2026-12-23",
+   "since": "2026-12-23",
+   "start_price": 42.5
+  },
+  {
    "date": "2026-12-22",
    "brand": "Walk London",
    "name": "Lambeth Chelsea Boot, brown suede",
    "short": "Brown suede Chelsea",
    "url": "https://walklondonshoes.co.uk/products/lambeth-chelsea-boot-brown-suede",
    "size": "UK 10",
-   "price": 108.0,
+   "price": 90.0,
    "category": "Footwear",
-   "why": "The brushed-brown Chelsea boot is still missing from the rack and the Byrne has been sold out for weeks. Italian suede, leather lined, made in Portugal, 40% off at £108 (was £180) with UK 10 in stock. Wear it with the 502s and a knit on a date, or the fawn chinos for the office.",
+   "why": "Down again to £90 (was £180, £108 yesterday) with UK 10 in stock. Brushed brown suede, leather lined, made in Portugal: the matte Chelsea boot that is still missing while the Byrne stays sold out. Wear it with dark denim and a knit for dinner, or the fawn chinos for the office.",
    "store": "Walk London",
    "image": "https://cdn.shopify.com/s/files/1/0252/3276/9072/files/lambeth-chelsea-boot-3402670.jpg?v=1789616306",
    "price_now": 90.0,
@@ -108,7 +147,7 @@
    "size": "L",
    "price": 79.0,
    "category": "Mid-layers & Knits",
-   "why": "Knits are still the biggest gap: none owned against a target of three. A plain 100% lambswool crew, knitted and hand-linked in Scotland, saddle shoulders that sit clean rather than boxy, no branding, £79 with L in stock. Over a grey marl tee with the navy chinos for the office, or under the waxed jacket for camera days.",
+   "why": "Knits are still the biggest gap: none owned against a target of three. Plain 100% lambswool knitted in Scotland, saddle shoulders that sit clean rather than boxy, no branding, L in stock. Over a grey marl tee with navy chinos for the office, or under the waxed jacket outdoors.",
    "store": "Community Clothing",
    "image": "https://cdn.shopify.com/s/files/1/2530/3930/files/Male_Lambswool-Crew-Neck-Jumper_Moss_Community-Clothing.jpg?v=1793013837",
    "price_now": 79.0,
@@ -120,52 +159,7 @@
    "start_price": 79.0
   }
  ],
- "picks_updated": "2026-12-22",
+ "picks_updated": "2026-12-23",
  "errors": [],
- "candidates": [
-  {
-   "key": "albamclothing.com/dudley-zip-through-fleece-jacket-dark-navy",
-   "first_seen": "2026-12-22",
-   "store": "Albam",
-   "brand": "Albam Clothing",
-   "name": "Dudley Zip Through Fleece Jacket in Dark Navy",
-   "image": "https://cdn.shopify.com/s/files/1/1429/1636/files/ALM31930-019-00141.jpg?v=1785508143",
-   "url": "https://albamclothing.com/products/dudley-zip-through-fleece-jacket-dark-navy",
-   "category": "Jackets & Overshirts",
-   "price": 113.0,
-   "was": 225.0,
-   "discount_pct": 50,
-   "size": "L",
-   "colour": "dark navy",
-   "tier": "deal",
-   "score": 66.6,
-   "role": "fleece",
-   "why": "50% off at Albam · L in stock · dark navy · jackets & overshirts",
-   "fit_words": [],
-   "composition": "100% polyester, 100% cotton",
-   "desc": "the dudley fleece is a versatile layer that works for most of the year. wear it under a jacket when the temperature drops or on its own through the changing seasons. the soft finish gives it an easy, broken-in feel from the very first wear.. we've fully lined the fleece with cotton for added comfort"
-  },
-  {
-   "key": "albamclothing.com/dudley-zip-through-fleece-jacket-ecru",
-   "first_seen": "2026-12-22",
-   "store": "Albam",
-   "brand": "Albam Clothing",
-   "name": "Dudley Zip Through Fleece Jacket in Ecru",
-   "image": "https://cdn.shopify.com/s/files/1/1429/1636/files/ALM31930-019-00136.jpg?v=1785508113",
-   "url": "https://albamclothing.com/products/dudley-zip-through-fleece-jacket-ecru",
-   "category": "Jackets & Overshirts",
-   "price": 113.0,
-   "was": 225.0,
-   "discount_pct": 50,
-   "size": "L",
-   "colour": "ecru",
-   "tier": "deal",
-   "score": 56.6,
-   "role": "fleece",
-   "why": "50% off at Albam · L in stock · ecru · jackets & overshirts",
-   "fit_words": [],
-   "composition": "100% polyester, 100% cotton",
-   "desc": "the dudley fleece is a versatile layer that works for most of the year. wear it under a jacket when the temperature drops or on its own through the changing seasons. the soft finish gives it an easy, broken-in feel from the very first wear.. we've fully lined the fleece with cotton for added comfort"
-  }
- ]
+ "candidates": []
 }
