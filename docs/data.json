@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T06:15:57.766072Z",
+ "generated": "2026-12-24T09:14:09.148060Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -10,8 +10,8 @@
  },
  "errors": 0,
  "counts": {
-  "SALE": 4,
-  "WATCHING": 17,
+  "SALE": 5,
+  "WATCHING": 16,
   "BOUGHT": 9,
   "SOLD OUT": 6
  },
@@ -741,9 +741,9 @@
    "checked": "2026-12-24",
    "store": "Oliver Spencer",
    "image": "https://cdn.shopify.com/s/files/1/0272/3338/6538/files/OSMT68-PUR01CHAFRONT.jpg?v=1785426781",
-   "price": 259.0,
-   "was": null,
-   "discount_pct": 0,
+   "price": 180.0,
+   "was": 259.0,
+   "discount_pct": 31,
    "in_stock": true,
    "alt_sizes": [
     "28",
@@ -751,10 +751,10 @@
     "32",
     "36"
    ],
-   "signal": "WATCHING",
-   "low": 259.0,
-   "low_date": "2026-10-03",
-   "change": 0.0
+   "signal": "SALE",
+   "low": 180.0,
+   "low_date": "2026-12-24",
+   "change": -79.0
   },
   {
    "id": 37,
@@ -1737,11 +1737,11 @@
   ]
  },
  "drop": {
-  "date": "2026-12-23",
-  "at": "2026-12-23T09:25:44.765002Z",
-  "subject": "The Drop · Wed 23 Dec: Brown suede Chelsea £90 (−50%) + 1 more pick, 2 new deals",
+  "date": "2026-12-24",
+  "at": "2026-12-24T09:14:09.148060Z",
+  "subject": "The Drop · Thu 24 Dec: Brown suede Wallabee £49.50 (−50%) + 2 more picks, 1 price drop, 5 new deals",
   "via": "smtp",
-  "images": 4,
-  "status": "waiting for today's review"
+  "images": 7,
+  "status": "sent"
  }
 }
