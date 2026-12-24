@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T09:14:09.148060Z",
+ "generated": "2026-12-24T09:22:03.550365Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -237,5 +237,72 @@
  ],
  "picks_updated": "2026-12-24",
  "errors": [],
- "candidates": []
+ "candidates": [
+  {
+   "key": "uskees.co.uk/7013-crew-knit-jumper-midnight-blue",
+   "first_seen": "2026-12-24",
+   "store": "Uskees",
+   "brand": "Uskees",
+   "name": "7013 Crew knit jumper, midnight blue",
+   "image": "https://cdn.shopify.com/s/files/1/0047/6921/8632/files/7013-midnight-blue-knit-jumper-front.jpg?v=1770401584",
+   "url": "https://uskees.co.uk/products/7013-crew-knit-jumper-midnight-blue",
+   "category": "Mid-layers & Knits",
+   "price": 87.5,
+   "was": 175.0,
+   "discount_pct": 50,
+   "size": "L",
+   "colour": "midnight",
+   "tier": "premium −40%+",
+   "score": 55.8,
+   "role": "knit",
+   "why": "50% off at Uskees · L in stock · midnight · mid-layers & knits",
+   "fit_words": [],
+   "composition": null,
+   "desc": "a fisherman’s crew neck realised in a superfine wool-cotton blend. our 7013 is a satisfyingly heavyweight bit of knitwear. plush ribbed, comforting. a winter friend for when you need it most.."
+  },
+  {
+   "key": "uskees.co.uk/3001-charcoal-drill-buttoned-overshirt",
+   "first_seen": "2026-12-24",
+   "store": "Uskees",
+   "brand": "Uskees",
+   "name": "3001 Drill overshirt, charcoal",
+   "image": "https://cdn.shopify.com/s/files/1/0047/6921/8632/files/3001-charcoal-button-drill-overshirt-front.jpg?v=1770400652",
+   "url": "https://uskees.co.uk/products/3001-charcoal-drill-buttoned-overshirt",
+   "category": "Jackets & Overshirts",
+   "price": 66.5,
+   "was": 95.0,
+   "discount_pct": 30,
+   "size": "L",
+   "colour": "charcoal",
+   "tier": "deal",
+   "score": 42.8,
+   "role": "overshirt",
+   "why": "30% off at Uskees · L in stock · charcoal · jackets & overshirts",
+   "fit_words": [],
+   "composition": null,
+   "desc": "a take on the classic 20th century workwear jacket realised in hardcore drill. the 3001 in drill is a firm chore coat that’s practical and malleable getting better and better the more you wear it in.."
+  },
+  {
+   "key": "uskees.co.uk/3050-evo-liner-jacket-army-green",
+   "first_seen": "2026-12-24",
+   "store": "Uskees",
+   "brand": "Uskees",
+   "name": "3050 Evo liner jacket, army green",
+   "image": "https://cdn.shopify.com/s/files/1/0047/6921/8632/files/3050-army-green-evo-liner-jacket-front.jpg?v=1769544463",
+   "url": "https://uskees.co.uk/products/3050-evo-liner-jacket-army-green",
+   "category": "Jackets & Overshirts",
+   "price": 87.5,
+   "was": 125.0,
+   "discount_pct": 30,
+   "size": "L",
+   "colour": "army green",
+   "tier": "deal",
+   "score": 31.8,
+   "role": "jacket",
+   "why": "30% off at Uskees · L in stock · army green · jackets & overshirts",
+   "fit_words": [],
+   "composition": null,
+   "desc": "a modular liner jacket that’s more than the sum of its parts. the 3050 evo is designed for wearing inside and out, for layering under its evo coat counterpart. confident in its quietness. for new minimal cool.. ."
+  }
+ ]
 }

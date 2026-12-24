@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T09:14:09.148060Z",
+ "generated": "2026-12-24T09:22:03.550365Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -11,8 +11,9 @@
  "errors": 0,
  "counts": {
   "SALE": 5,
-  "WATCHING": 16,
+  "WATCHING": 15,
   "BOUGHT": 9,
+  "BUY": 1,
   "SOLD OUT": 6
  },
  "items": [
@@ -199,9 +200,9 @@
    "checked": "2026-12-24",
    "store": "uskees.com",
    "image": "https://cdn.shopify.com/s/files/1/0047/6921/8632/files/3001-army-green-front-flat.jpg?v=1775045996",
-   "price": 85.0,
-   "was": null,
-   "discount_pct": 0,
+   "price": 51.0,
+   "was": 85.0,
+   "discount_pct": 40,
    "in_stock": true,
    "alt_sizes": [
     "XS",
@@ -209,10 +210,10 @@
     "M",
     "XL"
    ],
-   "signal": "WATCHING",
-   "low": 59.5,
-   "low_date": "2026-10-10",
-   "change": 0.0
+   "signal": "BUY",
+   "low": 51.0,
+   "low_date": "2026-12-24",
+   "change": -34.0
   },
   {
    "id": 10,
@@ -1742,6 +1743,6 @@
   "subject": "The Drop · Thu 24 Dec: Brown suede Wallabee £49.50 (−50%) + 2 more picks, 1 price drop, 5 new deals",
   "via": "smtp",
   "images": 7,
-  "status": "sent"
+  "status": "already sent today"
  }
 }
