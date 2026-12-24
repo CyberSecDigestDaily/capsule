@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T12:16:01.423451Z",
+ "generated": "2026-12-24T17:50:36.536098Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -646,9 +646,9 @@
    "checked": "2026-12-24",
    "store": "Jeanstore",
    "image": "https://cdn.shopify.com/s/files/1/2577/9994/products/levi-s-xx-chino-standard-taper-fit-mens-chinos-bunker-olive-shady-w28-l32-17196-000128r-5400816974192-levi-s-chinos-non-denim-pants-29621611790530.jpg?v=1628471066",
-   "price": 64.0,
+   "price": 60.0,
    "was": 80.0,
-   "discount_pct": 20,
+   "discount_pct": 25,
    "in_stock": false,
    "alt_sizes": [
     "W28 L32",
@@ -661,7 +661,7 @@
    "signal": "SOLD OUT",
    "low": 60.0,
    "low_date": "2026-11-20",
-   "change": 0.0
+   "change": -4.0
   },
   {
    "id": 27,
@@ -682,9 +682,9 @@
    "checked": "2026-12-24",
    "store": "Jeanstore",
    "image": "https://cdn.shopify.com/s/files/1/2577/9994/files/MB_17196-0213_GLO_CM_D1.jpg?v=1788520660",
-   "price": 76.0,
+   "price": 71.25,
    "was": 95.0,
-   "discount_pct": 20,
+   "discount_pct": 25,
    "in_stock": true,
    "alt_sizes": [
     "W28 L32",
@@ -697,7 +697,7 @@
    "signal": "SALE",
    "low": 37.5,
    "low_date": "2026-09-25",
-   "change": 0.0
+   "change": -4.75
   },
   {
    "id": 28,
