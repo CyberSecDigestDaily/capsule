@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-25T06:15:59.886601Z",
+ "generated": "2026-12-25T12:16:01.014580Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -303,6 +303,52 @@
    "fit_words": [],
    "composition": null,
    "desc": "a take on the classic 20th century workwear jacket realised in hardcore drill. the 3001 in drill is a firm chore coat that’s practical and malleable getting better and better the more you wear it in.."
+  },
+  {
+   "key": "stuartslondon.com/barbour-fleck-half-zip-olive",
+   "first_seen": "2026-12-25",
+   "store": "Stuarts London",
+   "brand": "Barbour",
+   "name": "Fleck Half Zip, Olive",
+   "image": "https://cdn.shopify.com/s/files/1/0943/8307/9771/files/9_684a90ba-a3e2-4b97-a459-5e723a9887f9.jpg?v=1788794712",
+   "url": "https://stuartslondon.com/products/barbour-fleck-half-zip-olive",
+   "category": "Mid-layers & Knits",
+   "price": 62.3,
+   "was": 89.0,
+   "discount_pct": 30,
+   "size": "L",
+   "colour": "olive",
+   "tier": "deal",
+   "score": 41.5,
+   "role": null,
+   "why": "30% off at Stuarts London · L in stock · olive · mid-layers & knits",
+   "fit_words": [
+    "raglan"
+   ],
+   "composition": null,
+   "desc": "stylist notes. the men's barbour essentials fleck half zip jumper combines modern functionality with classic knitwear appeal. featuring a practical half zip fastening, it allows you to adjust warmth throughout the day. the textured half cardigan stitch adds depth, while the raglan sleeve constructio"
+  },
+  {
+   "key": "stuartslondon.com/barbour-marltown-tailored-wool-blend-overshirt-navy-marl",
+   "first_seen": "2026-12-25",
+   "store": "Stuarts London",
+   "brand": "Barbour",
+   "name": "Marltown Tailored Wool Blend Overshirt, Navy Marl",
+   "image": "https://cdn.shopify.com/s/files/1/0943/8307/9771/files/13_d4644cd9-f67b-4dd7-a3c9-27f43ca4d5b3.jpg?v=1790076623",
+   "url": "https://stuartslondon.com/products/barbour-marltown-tailored-wool-blend-overshirt-navy-marl",
+   "category": "Jackets & Overshirts",
+   "price": 97.3,
+   "was": 139.0,
+   "discount_pct": 30,
+   "size": "L",
+   "colour": "navy",
+   "tier": "deal",
+   "score": 41.4,
+   "role": "overshirt",
+   "why": "30% off at Stuarts London · L in stock · navy · jackets & overshirts",
+   "fit_words": [],
+   "composition": null,
+   "desc": "stylist notes. the barbour marltown tailored wool-blend overshirt is a versatile layering piece designed for effortless everyday style. featuring practical chest pockets and lower welt pockets, it combines function with a clean, structured silhouette. a subtle barbour tartan trim to the inner collar"
   },
   {
    "key": "uskees.co.uk/3050-evo-liner-jacket-army-green",
