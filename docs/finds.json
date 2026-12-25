@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T18:16:00.740594Z",
+ "generated": "2026-12-25T06:15:59.886601Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -190,7 +190,7 @@
    "in_stock": true,
    "discount_pct": 50,
    "was": 99.0,
-   "verified": "2026-12-24",
+   "verified": "2026-12-25",
    "since": "2026-12-24",
    "start_price": 49.5
   },
@@ -210,7 +210,7 @@
    "in_stock": true,
    "discount_pct": 50,
    "was": 160.0,
-   "verified": "2026-12-24",
+   "verified": "2026-12-25",
    "since": "2026-12-24",
    "start_price": 80.0
   },
@@ -230,7 +230,7 @@
    "in_stock": true,
    "discount_pct": 50,
    "was": 180.0,
-   "verified": "2026-12-24",
+   "verified": "2026-12-25",
    "since": "2026-12-22",
    "start_price": 108.0
   }
@@ -378,33 +378,6 @@
    ],
    "composition": "50% u, 56% cotton, 25% pcw, 13% lyocell, 5% elastomultiester, 1% elastane",
    "desc": "wrangler greensboro epic soft lightweight regular fit men’s jeans in moonlight rinse are a comfortable summer-ready version of wrangler’s original greensboro fit. designed with a mid-rise waist, regular fit through the thigh and a straight leg, they offer a clean everyday silhouette that works easil"
-  },
-  {
-   "key": "jeanstore.co.uk/levis®-505-regular-fit-mens-jeans-dark-rinse",
-   "first_seen": "2026-12-24",
-   "store": "Jeanstore",
-   "brand": "Levi's®",
-   "name": "505 Regular Fit Mens Jeans, Dark Rinse",
-   "image": "https://cdn.shopify.com/s/files/1/2577/9994/products/005051447-front-pdp-lseMAIN.jpg?v=1667299636",
-   "url": "https://jeanstore.co.uk/products/levis®-505-regular-fit-mens-jeans-dark-rinse",
-   "category": "Jeans",
-   "price": 60.0,
-   "was": 80.0,
-   "discount_pct": 25,
-   "size": "W34 L32",
-   "colour": "rinse",
-   "tier": "deal",
-   "score": 30.7,
-   "role": "jeans",
-   "why": "25% off at Jeanstore · W34 L32 in stock · rinse · jeans",
-   "fit_words": [
-    "regular fit",
-    "classic fit",
-    "straight leg",
-    "stretch"
-   ],
-   "composition": "99% cotton, 1% elastane",
-   "desc": "the levi's 505 regular fit jeans are the original zip fly jean, first introduced in 1967. designed with a straight leg and extra room through the seat and thigh, they sit at the waist for a comfortable, classic fit that works easily across everyday outfits.. made from stretch denim with organic cott"
   },
   {
    "key": "jeanstore.co.uk/barbour-heritage-yorklane-twill-overshirt-dark-navy",
