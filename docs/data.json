@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T11:55:35.807390Z",
+ "generated": "2026-12-27T12:15:57.255785Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -1740,6 +1740,6 @@
   "subject": "The Drop · Sun 27 Dec: nothing new today",
   "via": "smtp",
   "images": 3,
-  "status": "sent"
+  "status": "already sent today"
  }
 }
