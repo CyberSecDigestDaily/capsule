@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26T18:16:00.795751Z",
+ "generated": "2026-12-27T06:16:18.790076Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -190,7 +190,7 @@
    "in_stock": true,
    "discount_pct": 50,
    "was": 99.0,
-   "verified": "2026-12-26",
+   "verified": "2026-12-27",
    "since": "2026-12-24",
    "start_price": 49.5
   },
@@ -210,7 +210,7 @@
    "in_stock": true,
    "discount_pct": 50,
    "was": 160.0,
-   "verified": "2026-12-26",
+   "verified": "2026-12-27",
    "since": "2026-12-24",
    "start_price": 80.0
   },
@@ -230,7 +230,7 @@
    "in_stock": true,
    "discount_pct": 50,
    "was": 180.0,
-   "verified": "2026-12-26",
+   "verified": "2026-12-27",
    "since": "2026-12-22",
    "start_price": 108.0
   }
@@ -303,30 +303,6 @@
    "fit_words": [],
    "composition": null,
    "desc": "a take on the classic 20th century workwear jacket realised in hardcore drill. the 3001 in drill is a firm chore coat that’s practical and malleable getting better and better the more you wear it in.."
-  },
-  {
-   "key": "stuartslondon.com/barbour-fleck-half-zip-olive",
-   "first_seen": "2026-12-25",
-   "store": "Stuarts London",
-   "brand": "Barbour",
-   "name": "Fleck Half Zip, Olive",
-   "image": "https://cdn.shopify.com/s/files/1/0943/8307/9771/files/9_684a90ba-a3e2-4b97-a459-5e723a9887f9.jpg?v=1788794712",
-   "url": "https://stuartslondon.com/products/barbour-fleck-half-zip-olive",
-   "category": "Mid-layers & Knits",
-   "price": 62.3,
-   "was": 89.0,
-   "discount_pct": 30,
-   "size": "L",
-   "colour": "olive",
-   "tier": "deal",
-   "score": 41.5,
-   "role": null,
-   "why": "30% off at Stuarts London · L in stock · olive · mid-layers & knits",
-   "fit_words": [
-    "raglan"
-   ],
-   "composition": null,
-   "desc": "stylist notes. the men's barbour essentials fleck half zip jumper combines modern functionality with classic knitwear appeal. featuring a practical half zip fastening, it allows you to adjust warmth throughout the day. the textured half cardigan stitch adds depth, while the raglan sleeve constructio"
   },
   {
    "key": "stuartslondon.com/barbour-marltown-tailored-wool-blend-overshirt-navy-marl",
