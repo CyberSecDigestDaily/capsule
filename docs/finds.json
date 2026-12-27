@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T12:15:57.255785Z",
+ "generated": "2026-12-27T17:27:14.518863Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -78,25 +78,6 @@
    "why": "39% off at Universal Works · L in stock · olive · jackets & overshirts"
   },
   {
-   "key": "universalworks.com/charcoal-bouclet-fleece-lancaster-jacket",
-   "first_seen": "2026-12-24",
-   "store": "Universal Works",
-   "brand": "Universal Works",
-   "name": "Charcoal Bouclet Fleece Lancaster Jacket",
-   "image": "https://cdn.shopify.com/s/files/1/1831/8429/files/35701_bouclet-fleece-charcoal_1.jpg?v=1786715828",
-   "url": "https://universalworks.com/products/charcoal-bouclet-fleece-lancaster-jacket",
-   "category": "Jackets & Overshirts",
-   "price": 95.0,
-   "was": 155.0,
-   "discount_pct": 39,
-   "size": "L",
-   "colour": "charcoal",
-   "tier": "deal",
-   "score": 56.5,
-   "role": "fleece",
-   "why": "39% off at Universal Works · L in stock · charcoal · jackets & overshirts"
-  },
-  {
    "key": "universalworks.com/24773-no-show-slub-sock-slub-knit-dark-sand",
    "first_seen": "2026-12-24",
    "store": "Universal Works",
@@ -133,6 +114,25 @@
    "score": 51.3,
    "role": "boot",
    "why": "50% off at Walk London · UK 10 in stock · brown · footwear"
+  },
+  {
+   "key": "universalworks.com/charcoal-organic-chambray-parachute-field-jacket",
+   "first_seen": "2026-12-27",
+   "store": "Universal Works",
+   "brand": "Universal Works",
+   "name": "Charcoal Organic Chambray Parachute Field Jacket",
+   "image": "https://cdn.shopify.com/s/files/1/1831/8429/files/p33005_organic-chambray-charcoal_1.jpg?v=1761230682",
+   "url": "https://universalworks.com/products/charcoal-organic-chambray-parachute-field-jacket",
+   "category": "Jackets & Overshirts",
+   "price": 139.0,
+   "was": 230.0,
+   "discount_pct": 40,
+   "size": "L",
+   "colour": "charcoal",
+   "tier": "premium −40%+",
+   "score": 49.4,
+   "role": "jacket",
+   "why": "40% off at Universal Works · L in stock · charcoal · jackets & overshirts"
   },
   {
    "key": "goodhoodstore.com/clarks-originals-wallabee-dark-brown-suede",
@@ -547,33 +547,6 @@
    ],
    "composition": "50% u, 20% pre, 24% cotton, 5% elastomultiester, 1% elastane",
    "desc": "the wrangler greensboro regular fit men’s jeans in dandelion summer are a dependable everyday jean with wrangler’s classic regular fit, mid rise and straight leg. designed with a clean, versatile silhouette, they offer a comfortable shape that works easily across casual daily styling.. crafted from "
-  },
-  {
-   "key": "jeanstore.co.uk/wrangler-texas-stretch-authentic-straight-mens-jeans-texas-sky",
-   "first_seen": "2026-12-24",
-   "store": "Jeanstore",
-   "brand": "Wrangler",
-   "name": "Texas 'Free To Stretch' Authentic Straight Mens Jeans, Texas Sky",
-   "image": "https://cdn.shopify.com/s/files/1/2577/9994/files/112386860_2.jpg?v=1788033477",
-   "url": "https://jeanstore.co.uk/products/wrangler-texas-stretch-authentic-straight-mens-jeans-texas-sky",
-   "category": "Jeans",
-   "price": 67.5,
-   "was": 90.0,
-   "discount_pct": 25,
-   "size": "W34 L32",
-   "colour": "blue",
-   "tier": "deal",
-   "score": 20.2,
-   "role": "jeans",
-   "why": "25% off at Jeanstore · W34 L32 in stock · blue · jeans",
-   "fit_words": [
-    "straight leg",
-    "straight fit",
-    "mid rise",
-    "stretch"
-   ],
-   "composition": "75% us, 23% polyester, 2% elastane",
-   "desc": "the wrangler texas stretch authentic straight mens jeans are a true wrangler staple, carrying forward the character of the original texas fit with added everyday comfort. cut with a mid rise that sits at the natural waist, they feature a regular thigh and straight leg for an authentic, easy-wearing "
   }
  ]
 }
