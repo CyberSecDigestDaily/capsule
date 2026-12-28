@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T06:15:59.141377Z",
+ "generated": "2026-12-28T12:16:00.655449Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -652,10 +652,10 @@
    "alt_sizes": [
     "W28 L32",
     "W29 L32",
-    "W30 L30",
     "W30 L32",
     "W30 L34",
-    "W31 L32"
+    "W31 L32",
+    "W31 L34"
    ],
    "signal": "SOLD OUT",
    "low": 60.0,
@@ -1739,6 +1739,6 @@
   "subject": "The Drop · Sun 27 Dec: nothing new today",
   "via": "smtp",
   "images": 3,
-  "status": "waiting for today's review"
+  "status": "quiet day: no email (strong days and Sundays only)"
  }
 }
