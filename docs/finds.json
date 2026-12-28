@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T12:16:00.655449Z",
+ "generated": "2026-12-28T18:16:01.926794Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -240,6 +240,28 @@
    "fit_words": [],
    "composition": null,
    "desc": "a fisherman’s crew neck realised in a superfine wool-cotton blend. our 7013 is a satisfyingly heavyweight bit of knitwear. plush ribbed, comforting. a winter friend for when you need it most.."
+  },
+  {
+   "key": "uskees.co.uk/7027-saint-moritz-sweater-midnight-blue",
+   "first_seen": "2026-12-28",
+   "store": "Uskees",
+   "brand": "Uskees",
+   "name": "7027 Saint Moritz sweater, midnight blue",
+   "image": "https://cdn.shopify.com/s/files/1/0047/6921/8632/files/7027-midnight-blue-saint-moritz-sweater-front.jpg?v=1787140715",
+   "url": "https://uskees.co.uk/products/7027-saint-moritz-sweater-midnight-blue",
+   "category": "Mid-layers & Knits",
+   "price": 84.0,
+   "was": 140.0,
+   "discount_pct": 40,
+   "size": "L",
+   "colour": "midnight",
+   "tier": "premium −40%+",
+   "score": 46.0,
+   "role": "knit",
+   "why": "40% off at Uskees · L in stock · midnight · mid-layers & knits",
+   "fit_words": [],
+   "composition": null,
+   "desc": "a chunky cable knit with an original uskees pattern — crafted in luxurious, mid-weight yarn. the 7027 st moritz is a refined piece inspired by alpine sophistication, with a multi-panel design offering aesthetic symmetry and balance.."
   },
   {
    "key": "www.oipolloi.com/barbour-willowburn-gingham-overshirt-navy",
