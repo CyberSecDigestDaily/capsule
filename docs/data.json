@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T06:15:57.884063Z",
+ "generated": "2026-12-29T12:15:59.141752Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -10,11 +10,11 @@
  },
  "errors": 0,
  "counts": {
-  "SALE": 5,
+  "SALE": 4,
   "WATCHING": 15,
   "BOUGHT": 9,
   "BUY": 1,
-  "SOLD OUT": 6
+  "SOLD OUT": 7
  },
  "items": [
   {
@@ -1014,12 +1014,12 @@
    "price": 135.0,
    "was": 320.0,
    "discount_pct": 58,
-   "in_stock": true,
+   "in_stock": false,
    "alt_sizes": [
     "UK 8",
     "UK 9"
    ],
-   "signal": "SALE",
+   "signal": "SOLD OUT",
    "low": 115.0,
    "low_date": "2026-11-11",
    "change": 0.0
@@ -1738,6 +1738,6 @@
   "subject": "The Drop · Sun 27 Dec: nothing new today",
   "via": "smtp",
   "images": 3,
-  "status": "waiting for today's review"
+  "status": "quiet day: no email (strong days and Sundays only)"
  }
 }
