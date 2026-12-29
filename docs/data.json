@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T12:15:59.141752Z",
+ "generated": "2026-12-29T18:16:09.504981Z",
  "sizes": {
   "top": "L",
   "waist": "W34",
@@ -13,8 +13,8 @@
   "SALE": 4,
   "WATCHING": 15,
   "BOUGHT": 9,
-  "BUY": 1,
-  "SOLD OUT": 7
+  "BUY": 2,
+  "SOLD OUT": 6
  },
  "items": [
   {
@@ -883,7 +883,7 @@
    "price": 49.95,
    "was": 89.95,
    "discount_pct": 44,
-   "in_stock": false,
+   "in_stock": true,
    "alt_sizes": [
     "6",
     "7",
@@ -891,7 +891,7 @@
     "8",
     "9.5"
    ],
-   "signal": "SOLD OUT",
+   "signal": "BUY",
    "low": 39.99,
    "low_date": "2026-10-03",
    "change": 0.0
@@ -950,7 +950,6 @@
    "discount_pct": 0,
    "in_stock": true,
    "alt_sizes": [
-    "8",
     "9"
    ],
    "signal": "WATCHING",
