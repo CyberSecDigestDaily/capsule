@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T12:16:11.620196Z",
+ "generated": "2026-12-30T18:16:00.200502Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -264,28 +264,6 @@
    "desc": "a chunky cable knit with an original uskees pattern — crafted in luxurious, mid-weight yarn. the 7027 st moritz is a refined piece inspired by alpine sophistication, with a multi-panel design offering aesthetic symmetry and balance.."
   },
   {
-   "key": "uskees.co.uk/3001-charcoal-drill-buttoned-overshirt",
-   "first_seen": "2026-12-24",
-   "store": "Uskees",
-   "brand": "Uskees",
-   "name": "3001 Drill overshirt, charcoal",
-   "image": "https://cdn.shopify.com/s/files/1/0047/6921/8632/files/3001-charcoal-button-drill-overshirt-front.jpg?v=1770400652",
-   "url": "https://uskees.co.uk/products/3001-charcoal-drill-buttoned-overshirt",
-   "category": "Jackets & Overshirts",
-   "price": 66.5,
-   "was": 95.0,
-   "discount_pct": 30,
-   "size": "L",
-   "colour": "charcoal",
-   "tier": "deal",
-   "score": 42.8,
-   "role": "overshirt",
-   "why": "30% off at Uskees · L in stock · charcoal · jackets & overshirts",
-   "fit_words": [],
-   "composition": null,
-   "desc": "a take on the classic 20th century workwear jacket realised in hardcore drill. the 3001 in drill is a firm chore coat that’s practical and malleable getting better and better the more you wear it in.."
-  },
-  {
    "key": "stuartslondon.com/barbour-marltown-tailored-wool-blend-overshirt-navy-marl",
    "first_seen": "2026-12-25",
    "store": "Stuarts London",
@@ -403,6 +381,33 @@
    ],
    "composition": "50% u, 56% cotton, 25% pcw, 13% lyocell, 5% elastomultiester, 1% elastane",
    "desc": "wrangler greensboro epic soft lightweight regular fit men’s jeans in moonlight rinse are a comfortable summer-ready version of wrangler’s original greensboro fit. designed with a mid-rise waist, regular fit through the thigh and a straight leg, they offer a clean everyday silhouette that works easil"
+  },
+  {
+   "key": "jeanstore.co.uk/levis®-505-regular-fit-mens-jeans-dark-rinse",
+   "first_seen": "2026-12-30",
+   "store": "Jeanstore",
+   "brand": "Levi's®",
+   "name": "505 Regular Fit Mens Jeans, Dark Rinse",
+   "image": "https://cdn.shopify.com/s/files/1/2577/9994/products/005051447-front-pdp-lseMAIN.jpg?v=1667299636",
+   "url": "https://jeanstore.co.uk/products/levis®-505-regular-fit-mens-jeans-dark-rinse",
+   "category": "Jeans",
+   "price": 60.0,
+   "was": 80.0,
+   "discount_pct": 25,
+   "size": "W34 L32",
+   "colour": "rinse",
+   "tier": "deal",
+   "score": 30.7,
+   "role": "jeans",
+   "why": "25% off at Jeanstore · W34 L32 in stock · rinse · jeans",
+   "fit_words": [
+    "regular fit",
+    "classic fit",
+    "straight leg",
+    "stretch"
+   ],
+   "composition": "99% cotton, 1% elastane",
+   "desc": "the levi's 505 regular fit jeans are the original zip fly jean, first introduced in 1967. designed with a straight leg and extra room through the seat and thigh, they sit at the waist for a comfortable, classic fit that works easily across everyday outfits.. made from stretch denim with organic cott"
   },
   {
    "key": "jeanstore.co.uk/barbour-heritage-yorklane-twill-overshirt-dark-navy",
