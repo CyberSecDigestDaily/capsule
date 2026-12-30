@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T06:16:01.440564Z",
+ "generated": "2026-12-30T12:16:11.620196Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -475,6 +475,30 @@
    ],
    "composition": "98% cotton, 2% elastane",
    "desc": "the wrangler greensboro regular fit corduroy mens trousers are a smart-casual alternative to classic wrangler denim, designed for easy wear through workdays and weekends. cut with a regular fit through the thigh, a mid rise and a straight leg, they offer a clean everyday silhouette that works cuffed"
+  },
+  {
+   "key": "parasolstore.co.uk/uskees-7023-4-pennant-s-s-t-shirt-midnight-blue",
+   "first_seen": "2026-12-30",
+   "store": "Parasol Store",
+   "brand": "Uskees",
+   "name": "7023-4 Pennant S/S T-Shirt Midnight Blue",
+   "image": "https://cdn.shopify.com/s/files/1/0581/4439/1351/files/Uskees7023-4PennantSST-ShirtMidnightBlue_3.jpg?v=1789557258",
+   "url": "https://parasolstore.co.uk/products/uskees-7023-4-pennant-s-s-t-shirt-midnight-blue",
+   "category": "Tees",
+   "price": 30.0,
+   "was": 45.0,
+   "discount_pct": 33,
+   "size": "L",
+   "colour": "midnight",
+   "tier": "deal",
+   "score": 26.3,
+   "role": "tee",
+   "why": "33% off at Parasol Store · L in stock · midnight · tees",
+   "fit_words": [
+    "regular fit"
+   ],
+   "composition": "95% cotton, 5% spandex",
+   "desc": "uskees 7023-4 pennant s/s t-shirt midnight blue brings playful retro sport dna to a minimalist everyday tee, with woven pennant detailing and brand graphics on the front. the regular-fit design is made from 230 gsm cotton and spandex jersey, with neck tape reinforcement, top stitching to prevent str"
   },
   {
    "key": "jeanstore.co.uk/lee-straight-fit-extreme-motion-mens-cords-static-grey",
