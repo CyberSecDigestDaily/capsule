@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T18:16:00.200502Z",
+ "generated": "2026-12-30T22:47:42.816656Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -557,6 +557,33 @@
    ],
    "composition": "50% u, 20% pre, 24% cotton, 5% elastomultiester, 1% elastane",
    "desc": "the wrangler greensboro regular fit men’s jeans in dandelion summer are a dependable everyday jean with wrangler’s classic regular fit, mid rise and straight leg. designed with a clean, versatile silhouette, they offer a comfortable shape that works easily across casual daily styling.. crafted from "
+  },
+  {
+   "key": "jeanstore.co.uk/wrangler-redford-toughlite-regular-tapered-fit-mens-jeans-moonlit",
+   "first_seen": "2026-12-30",
+   "store": "Jeanstore",
+   "brand": "Wrangler",
+   "name": "Redford 'Toughlite' Regular Tapered Mens Jeans, Moonlit",
+   "image": "https://cdn.shopify.com/s/files/1/2577/9994/files/112387250_2_ac4b8deb-d4af-4636-b7c6-7305dae6baaa.jpg?v=1785758854",
+   "url": "https://jeanstore.co.uk/products/wrangler-redford-toughlite-regular-tapered-fit-mens-jeans-moonlit",
+   "category": "Jeans",
+   "price": 63.75,
+   "was": 85.0,
+   "discount_pct": 25,
+   "size": "W34 L32",
+   "colour": "dark blue",
+   "tier": "deal",
+   "score": 20.4,
+   "role": "jeans",
+   "why": "25% off at Jeanstore · W34 L32 in stock · dark blue · jeans",
+   "fit_words": [
+    "regular fit",
+    "tapered",
+    "mid-rise",
+    "stretch"
+   ],
+   "composition": "99% cotton, 1% elastane, 20% pre",
+   "desc": "the wrangler redford toughlite jeans are a regular tapered jean designed for a clean, versatile look with everyday comfort. finished in moonlit blue, the redford has a mid-rise waist, a regular fit through the thigh and knee, and a tapered leg opening designed to stack neatly over your favourite foo"
   }
  ]
 }
