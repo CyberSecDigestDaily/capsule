@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T22:47:42.816656Z",
+ "generated": "2026-12-31T06:15:58.298842Z",
  "finds": [
   {
    "key": "communityclothing.co.uk/mens-harrington-jacket-stone",
@@ -171,7 +171,7 @@
    "in_stock": true,
    "discount_pct": 50,
    "was": 99.0,
-   "verified": "2026-12-30",
+   "verified": "2026-12-31",
    "since": "2026-12-24",
    "start_price": 49.5
   },
@@ -191,7 +191,7 @@
    "in_stock": true,
    "discount_pct": 50,
    "was": 160.0,
-   "verified": "2026-12-30",
+   "verified": "2026-12-31",
    "since": "2026-12-24",
    "start_price": 80.0
   },
@@ -211,7 +211,7 @@
    "in_stock": true,
    "discount_pct": 50,
    "was": 180.0,
-   "verified": "2026-12-30",
+   "verified": "2026-12-31",
    "since": "2026-12-22",
    "start_price": 108.0
   }
@@ -354,33 +354,6 @@
    ],
    "composition": "98% cotton, 2% elastane",
    "desc": "levi’s standard taper xx mens chino offers a clean, regular-fitting chino shape with everyday comfort built in. cut regular through the seat and thigh, they sit at the waist before tapering slightly down to the ankle for a neat, modern silhouette.. made from stretch chino fabric, the cotton and elas"
-  },
-  {
-   "key": "jeanstore.co.uk/wrangler-greensboro-epic-soft-lightweight-regular-fit-mens-jeans-moonlight-rinse",
-   "first_seen": "2026-12-24",
-   "store": "Jeanstore",
-   "brand": "Wrangler",
-   "name": "Greensboro Epic Soft Lightweight Regular Fit Mens Jeans, Moonlight Rinse",
-   "image": "https://cdn.shopify.com/s/files/1/2577/9994/files/112362557_3-2.jpg?v=1737145180",
-   "url": "https://jeanstore.co.uk/products/wrangler-greensboro-epic-soft-lightweight-regular-fit-mens-jeans-moonlight-rinse",
-   "category": "Jeans",
-   "price": 56.25,
-   "was": 75.0,
-   "discount_pct": 25,
-   "size": "W34 L32",
-   "colour": "rinse",
-   "tier": "deal",
-   "score": 31.0,
-   "role": "jeans",
-   "why": "25% off at Jeanstore · W34 L32 in stock · rinse · jeans",
-   "fit_words": [
-    "regular fit",
-    "straight leg",
-    "mid-rise",
-    "stretch"
-   ],
-   "composition": "50% u, 56% cotton, 25% pcw, 13% lyocell, 5% elastomultiester, 1% elastane",
-   "desc": "wrangler greensboro epic soft lightweight regular fit men’s jeans in moonlight rinse are a comfortable summer-ready version of wrangler’s original greensboro fit. designed with a mid-rise waist, regular fit through the thigh and a straight leg, they offer a clean everyday silhouette that works easil"
   },
   {
    "key": "jeanstore.co.uk/levis®-505-regular-fit-mens-jeans-dark-rinse",
